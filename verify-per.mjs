@@ -39,7 +39,7 @@ try{
  const history=(await req(director,'/api/bills')).bills;assert.equal(history.length,2);assert.equal(history.find(b=>b.paid).totalMinor,109000);assert.equal(history.find(b=>!b.paid).totalMinor,18000);
  await req(director,'/api/tables','POST',{type:'O',number:99},201);
  const added=(await req(director,'/api/tables')).tables.find(t=>t.label==='O99');
- await req(director,'/api/users','POST',{name:'Director 2',username:'director2',password:pass,role:'director'},201);
+ await req(director,'/api/users','POST',{name:'Director 2',username:'director2',password:pass,role:'director',salary:'50000',phone:'070000098'},201);
  const director2=await login('director2');await req(director2,`/api/tables/${added.id}`,'PATCH',{type:'P',number:99});
  const requests=[w1,w2].map(cookie=>fetch(base+'/api/orders',{method:'POST',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({tableId:tables[2].id,idempotencyKey:randomUUID(),items:[coffeeLine]})}));
  for(const response of await Promise.all(requests))assert.equal(response.status,201);

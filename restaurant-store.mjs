@@ -83,3 +83,26 @@ export function overview(db){return {
 };}
 export function recentPayments(db){return db.prepare(`SELECT p.Iznos AS amountMinor,p.DatumVreme AS paidAt,l.Ime AS name,m.Tip||m.Broj AS tableLabel,p.SmetkaID AS billId
  FROM Naplata p JOIN Lice l ON l.LiceID=p.PrimilLiceID JOIN Smetka s ON s.SmetkaID=p.SmetkaID JOIN Masa m ON m.MasaID=s.MasaID ORDER BY p.NaplataID DESC LIMIT 30`).all();}
+
+
+export function paidBillDetails(db,id){
+ const bill=db.prepare(`SELECT s.SmetkaID AS id,s.MasaID AS tableId,s.Oznaka AS tableLabel,
+  s.Plateno AS paid,s.Otkazana AS cancelled,s.Vkupno AS totalMinor,s.DatumVreme AS openedAt,
+  s.NaplatenoNa AS paidAt,s.TraenjeSekundi AS durationSeconds,l.Ime AS receivedBy
+  FROM SmetkaPregled s LEFT JOIN Naplata p ON p.SmetkaID=s.SmetkaID
+  LEFT JOIN Lice l ON l.LiceID=p.PrimilLiceID WHERE s.SmetkaID=?`).get(id);
+ if(!bill)throw error('Сметката не е пронајдена.',404);
+ if(!bill.paid||bill.cancelled)throw error('Деталниот преглед е достапен за наплатени сметки.',409);
+ const items=db.prepare(`SELECT NarachkaID AS id,SifraPriNaracka AS code,ImePriNaracka AS name,
+  CenaPriNaracka AS unitMinor,BrojNaArtikli AS quantity,Komentar AS note,
+  KelnerID AS waiterId,KelnerIme AS waiter,DodadenoNa AS addedAt,Vkupno AS totalMinor
+  FROM SmetkaStavkiPregled WHERE SmetkaID=? ORDER BY NarachkaID`).all(id);
+ const extras=db.prepare(`SELECT DodatokNaNarachkaID AS id,NarachkaID AS itemId,
+  SifraPriNaracka AS code,ImePriNaracka AS name,CenaPriNaracka AS unitMinor,BrojPoEdinica AS quantity
+  FROM SmetkaDodatociPregled WHERE SmetkaID=? ORDER BY DodatokNaNarachkaID`).all(id);
+ const byItem=new Map();
+ for(const extra of extras){if(!byItem.has(extra.itemId))byItem.set(extra.itemId,[]);byItem.get(extra.itemId).push(extra);}
+ for(const item of items)item.addons=byItem.get(item.id)||[];
+ const itemsTotalMinor=items.reduce((sum,item)=>sum+item.totalMinor,0);
+ return {...bill,paid:Boolean(bill.paid),cancelled:Boolean(bill.cancelled),items,itemsTotalMinor,historyComplete:items.length>0&&itemsTotalMinor===bill.totalMinor};
+}

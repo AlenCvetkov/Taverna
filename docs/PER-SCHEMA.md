@@ -6,7 +6,7 @@
 
 | Табела | Клучеви | Други полиња |
 |---|---|---|
-| Lice | LiceID PK | Ime, KorisnickoIme UNIQUE, Pozicija, Sol, LozinkaHash, Aktiven, KreiranNa, Sifra UNIQUE |
+| Lice | LiceID PK | Ime, KorisnickoIme UNIQUE, Pozicija, Sol, LozinkaHash, Aktiven, KreiranNa, Sifra UNIQUE, Plata, Email, TelefonskiBroj |
 | Kelner | KelnerID PK/FK → Lice.LiceID | Pozicija='waiter' |
 | Menager | MenagerID PK/FK → Lice.LiceID | Pozicija='manager' |
 | Direktor | DirektorID PK/FK → Lice.LiceID | Pozicija='director' |
@@ -59,3 +59,5 @@
 Поврзи го локалниот `data/taverna.sqlite`. По миграцијата избери ја конекцијата и F5. Под Tables се сите ентитети и именувани релации; под Views се изведените атрибути. Селектирај ги доменските табели и отвори ER Diagram за FK врските. `Arhiva_*` ги содржат записите од првото издание и не се дел од тековниот модел. При директни SQL измени користи `PRAGMA foreign_keys=ON` во таа конекција.
 
 Пред миграцијата автоматски се создава SQLite backup покрај базата. Базите, резервните копии, лозинките и локалните фотографии не се пуштаат на GitHub. Достапни проверки: `node verify-schema.mjs` и `node verify-per.mjs`.
+
+Миграција 008: Plata е месечна плата во MKD стотинки, Email е незадолжителна, TelefonskiBroj е текст. Трите полиња се достапни само на директорот во апликацијата/API. NULL се задржува за старите/иницијалните сметки до пополнување, додека додавање ново лице преку апликацијата задолжително бара плата и телефон.

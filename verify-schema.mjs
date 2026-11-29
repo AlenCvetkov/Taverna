@@ -78,7 +78,7 @@ try {
   const photoResponse=await fetch('http://127.0.0.1:4199'+pictured.imageUrl,{headers:{cookie}});assert.equal(photoResponse.status,200);assert.equal(photoResponse.headers.get('content-type'),'image/png');assert.equal(Buffer.from(await photoResponse.arrayBuffer()).toString('base64'),photo.split(',')[1]);
   const invalid=await fetch('http://127.0.0.1:4199/api/products/'+burger.id+'/image',{method:'PATCH',headers:{'Content-Type':'application/json',cookie},body:JSON.stringify({imageData:'data:image/svg+xml;base64,PHN2Zz4='})});assert.equal(invalid.status,400);
   await api('/api/products','POST',{code:899,name:'Check',category:'kitchen',priceMinor:12300});
-  await api('/api/users','POST',{name:'Check',username:'check',role:'waiter',staffCode:'099',password:pass});
+  await api('/api/users','POST',{name:'Check',username:'check',role:'waiter',staffCode:'099',password:pass,salary:'30000',phone:'070000099'});
   const bills=(await api('/api/bills')).bills;assert.equal(bills.length,2);assert(bills.some(b=>b.paid&&b.openedAt&&b.paidAt));
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys=ON');

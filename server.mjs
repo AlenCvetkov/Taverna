@@ -11,7 +11,10 @@ import { migrateNamedSchema, migrateProductImages } from './database-schema.mjs'
 import { matchesProduct, defaultImage } from './product-utils.mjs';
 import { parseProductImage } from './product-images.mjs';
 import { migratePerSchema } from './database-per.mjs';
-import { tableData, tableOrders, selectTable, createOrder, payTable, transaction, billHistory, overview, recentPayments } from './restaurant-store.mjs';
+import { migrateBillDetails } from './database-bill-details.mjs';
+import { migrateStaffDetails } from './database-staff-details.mjs';
+import { readStaffProfile, directorStaffList } from './staff-data.mjs';
+import { tableData, tableOrders, selectTable, createOrder, payTable, transaction, billHistory, paidBillDetails, overview, recentPayments } from './restaurant-store.mjs';
 
 const scrypt = promisify(scryptCb);
 const root = dirname(fileURLToPath(import.meta.url));
@@ -94,6 +97,8 @@ if (configuredPasswords.every(Boolean) && !db.prepare('SELECT version FROM schem
   } catch (error) { db.exec('ROLLBACK'); throw error; }
 }
 await migratePerSchema(db,root,dbPath);
+migrateBillDetails(db,root);
+migrateStaffDetails(db,root);
 
 const sessions=new Map(),streams=new Set();
 const userColumns='LiceID AS id,Ime AS name,KorisnickoIme AS username,Pozicija AS role,Sifra AS staff_code,Aktiven AS active,Sol AS salt,LozinkaHash AS password_hash';
@@ -188,6 +193,12 @@ async function api(req,res,url){
  }
  if(p==='/api/overview'&&m==='GET'){if(!auth(res,u,['manager','director']))return;return send(res,200,overview(db));}
  if(p==='/api/overview/recent'&&m==='GET'){if(!auth(res,u,['manager','director']))return;return send(res,200,{recent:recentPayments(db)});}
+ const billRoute=p.match(/^\/api\/bills\/([1-9]\d*)$/);
+ if(billRoute&&m==='GET'){
+  if(!auth(res,u,['manager','director']))return;
+  const id=Number(billRoute[1]);if(!Number.isSafeInteger(id))return fail(res,400,'Невалиден број на сметка.');
+  return send(res,200,{bill:paidBillDetails(db,id)});
+ }
  if(p==='/api/bills'&&m==='GET'){if(!auth(res,u,['manager','director']))return;return send(res,200,{bills:billHistory(db)});}
  if(p==='/api/products'&&m==='POST'){
   if(!auth(res,u,['manager','director']))return;
@@ -204,14 +215,24 @@ async function api(req,res,url){
   else{const name=String(b.name||'').trim(),price=Number(b.priceMinor);if(!name||!Number.isSafeInteger(price)||price<0)return fail(res,400,'Проверете име и цена.');db.prepare('UPDATE Article SET Ime=?,Cena=? WHERE ArticleID=?').run(name,price,id);}
   changed();return send(res,200,{ok:true});
  }
- if(p==='/api/users'&&m==='GET'){if(!auth(res,u,['director']))return;return send(res,200,{users:db.prepare('SELECT '+userColumns+' FROM Lice ORDER BY Pozicija,Ime').all().map(publicUser)});}
+ if(p==='/api/users'&&m==='GET'){if(!auth(res,u,['director']))return;return send(res,200,{users:directorStaffList(db)});}
+ const staffRoute=p.match(/^\/api\/users\/([1-9]\d*)$/);
+ if(staffRoute&&m==='PATCH'){
+  if(!auth(res,u,['director']))return;
+  const id=Number(staffRoute[1]);if(!Number.isSafeInteger(id))return fail(res,400,'Невалиден корисник.');
+  if(!db.prepare('SELECT 1 FROM Lice WHERE LiceID=?').get(id))return fail(res,404,'Лицето не е пронајдено.');
+  const profile=readStaffProfile(await body(req));
+  db.prepare('UPDATE Lice SET Plata=?,Email=?,TelefonskiBroj=? WHERE LiceID=?').run(profile.salaryMinor,profile.contactEmail,profile.phone,id);
+  return send(res,200,{ok:true});
+ }
  if(p==='/api/users'&&m==='POST'){
   if(!auth(res,u,['director']))return;
   const b=await body(req),name=String(b.name||'').trim(),username=String(b.username||'').trim().toLowerCase(),password=String(b.password||''),role=String(b.role||''),staffCode=String(b.staffCode||'').trim();
   if(!name||!username||!password||!['waiter','manager','director'].includes(role))return fail(res,400,'Пополнете ги полињата со валидни податоци.');
   if(role==='waiter'&&!/^0(?!00)[0-9]{2}$/.test(staffCode))return fail(res,400,'Шифрата на келнер мора да биде од 001 до 099.');
+  const profile=readStaffProfile(b);
   const {salt,hash}=await hashPassword(password);
-  try{db.prepare('INSERT INTO Lice(Ime,KorisnickoIme,Pozicija,Sol,LozinkaHash,Sifra) VALUES(?,?,?,?,?,?)').run(name,username,role,salt,hash,role==='waiter'?staffCode:null);}catch{return fail(res,409,'Корисничкото име или шифрата веќе постои.');}
+  try{db.prepare('INSERT INTO Lice(Ime,KorisnickoIme,Pozicija,Sol,LozinkaHash,Sifra,Plata,Email,TelefonskiBroj) VALUES(?,?,?,?,?,?,?,?,?)').run(name,username,role,salt,hash,role==='waiter'?staffCode:null,profile.salaryMinor,profile.contactEmail,profile.phone);}catch{return fail(res,409,'Корисничкото име или шифрата веќе постои.');}
   return send(res,201,{ok:true});
  }
  return fail(res,404,'API маршрутата не е пронајдена.');
@@ -226,6 +247,7 @@ const server=createServer(async(req,res)=>{
   const asset=/^\/assets\/products\/(espresso|burger|salad|chicken|fries|lemonade|water|juice|cheese|bacon|sauce|meal|drink|addon)\.svg$/.test(url.pathname);
   const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/product-utils.mjs':'product-utils.mjs'};
   if(asset)files[url.pathname]=url.pathname.slice(1);
+  if(/^\/bills\/[1-9]\d*\/?$/.test(url.pathname))files[url.pathname]='index.html';
   if(!files[url.pathname])return fail(res,404,'Страницата не е пронајдена.');
   res.writeHead(200,{'Content-Type':/\.m?js$/.test(url.pathname)?'text/javascript; charset=utf-8':asset?'image/svg+xml; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'});
   res.end(await readFile(join(root,files[url.pathname])));
