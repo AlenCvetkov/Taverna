@@ -9,7 +9,7 @@ const controls=new Map();
 const form={querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'waiter',required:true,focus(){}});return controls.get(selector);}};
 const host={get innerHTML(){return markup;},set innerHTML(value){markup=value;},querySelectorAll:()=>[]};
 const modalRoot={get innerHTML(){return modal;},set innerHTML(value){modal=value;}};
-const nodes={'#content':host,'#modalroot':modalRoot,'#userform':form,'#app':{classList:classes},'#auth':{classList:classes,querySelectorAll:()=>[]},'#authform':{},'#account-menu-button':{},'#menu-logout':{},'#close-staff-profile':{},'#cancel-staff-profile':{},'#staff-profile-form':form};
+const nodes={'#content':host,'#modalroot':modalRoot,'#userform':form,'#app':{classList:classes},'#auth':{classList:classes,querySelectorAll:()=>[]},'#authform':{},'#account-menu-button':{},'#menu-logout':{},'#close-staff-profile':{},'#cancel-staff-profile':{},'#staff-profile-form':form,'#cancel-new-staff':{}};
 const people=[{id:1,name:'Employee <test>',username:'worker1',role:'waiter',staffCode:'001',salaryMinor:3500050,contactEmail:'private@outlook.example',phone:'070 000 111'},{id:2,name:'Old account',username:'worker2',role:'waiter',staffCode:'002',salaryMinor:null,contactEmail:null,phone:null}];
 const context=vm.createContext({Intl,Date,console,matchesProduct,defaultImage,location:{pathname:'/'},window:{addEventListener(){}},history:{pushState(){}},
  document:{querySelector:s=>nodes[s]||null,querySelectorAll:()=>[],addEventListener(){}},

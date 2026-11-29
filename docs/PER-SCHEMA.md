@@ -61,3 +61,32 @@
 Пред миграцијата автоматски се создава SQLite backup покрај базата. Базите, резервните копии, лозинките и локалните фотографии не се пуштаат на GitHub. Достапни проверки: `node verify-schema.mjs` и `node verify-per.mjs`.
 
 Миграција 008: Plata е месечна плата во MKD стотинки, Email е незадолжителна, TelefonskiBroj е текст. Трите полиња се достапни само на директорот во апликацијата/API. NULL се задржува за старите/иницијалните сметки до пополнување, додека додавање ново лице преку апликацијата задолжително бара плата и телефон.
+
+Миграција 009: ProdadeniArtikliPregled е изведен преглед на продадени главни артикли и додатоци, со количини и историски износи. Нема нови ентитети или дуплирана продажна евиденција. Само директорот добива агрегирани податоци преку /api/reports/products.
+
+
+## Историја на цени и присуство (010–011)
+
+| Табела | Клучеви | Податоци / релации |
+|---|---|---|
+| IstorijaCeni | CenaID PK; ArticleID FK → Article; VnesolLiceID nullable FK → Lice | Cena во MKD стотинки, VaziOd, Izvor, ZapisanoNa. Article 1:N IstorijaCeni; автоматски тековен почетен запис и нов запис при промена на цена. Историски датуми не се измислуваат. |
+| Karticka | KartickaID PK; LiceID FK → Lice; DodelilDirektorID FK → Direktor | KodHash, Oznaka, PosledniZnaci, Aktivna, DodelenaNa, DeaktiviranaNa. Lice 1:N картички низ времето, најмногу една активна; активен код единствен. |
+| Prisustvo | PrisustvoID PK; LiceID FK → Lice | VlezNa, IzlezNa nullable; Lice 1:N Prisustvo, најмногу едно отворено. Излезот е по/истовремено со влезот. |
+| Cekiranje | CekiranjeID PK; (PrisustvoID,LiceID) FK → Prisustvo; (KartickaID,LiceID) FK → Karticka; EvidentiralDirektorID FK → Direktor | Vid in/out, Vreme. По еден влез и излез за сесија. Составните FK спречуваат мешање на вработениот со туѓа картичка/присуство. |
+| CekiranjeBaranje | BaranjeID PK; CekiranjeID FK → Cekiranje; DirektorID FK → Direktor | KodHash на поднесениот код; техничка заштита од повторување. Истото барање враќа ист настан; повеќе игнорирани дупликати може да водат до ист настан. |
+
+PrisustvoPregled изведува име/позиција/шифра, присутност и траење од Prisustvo + Lice. Периодите во API вклучуваат смени што преминуваат преку полноќ. Новите табели не ги менуваат договорените ентитети/релации за масите, нарачките и сметките. Само директорот има пристап преку апликацијата и API; засега кодот се внесува рачно во неговиот екран.
+
+
+## Сторнирање и затворање смена (012)
+
+| Табела | Клучеви | Други полиња / релации |
+|---|---|---|
+| Storno | StornoID PK; NarachkaID UNIQUE/FK → Narachka; MenagerID FK → Menager | Prichina, DatumVreme UTC, Iznos во MKD стотинки, BaranjeID UNIQUE. Narachka 1:0..1 Storno; Menager 1:N Storno. Целиот ред и неговите додатоци се задржуваат. |
+| Smena | SmenaID PK; MenagerID FK → Menager | Od/Do UTC (рачно избран интервал), ZatvorenaNa, BaranjeID UNIQUE, Izveshtaj JSON со пресметан и зачуван извештај. Menager 1:N Smena. Периодите не се преклопуваат. |
+| SmenaNaplata | (SmenaID, NaplataID) PK; SmenaID FK → Smena; NaplataID UNIQUE/FK → Naplata | Smena 1:N Naplata преку експлицитната врска; една наплата припаѓа на најмногу една смена. Припадноста мора да одговара на периодот и зачуваниот извештај. |
+| Naplata (нов атрибут) | постојните PK/FK се задржани | Nacin: cash/card/unknown; историските наплати се unknown, без претпоставен начин. |
+
+NarachkaPregled го задржува редот и изведува Stornirana; Vkupno е 0 за сторниран ред. SQL тригерот ја пресметува Smetka.Vkupno по сторно и ја откажува сметката ако сите редови се сторнирани, со што MasaPregled ја ослободува масата. ProdadeniArtikliPregled ги исклучува сторнираните главни редови и нивните додатоци. StornoPregled ги поврзува причината/времето со оригиналниот келнер, менаџер, маса и артикл.
+
+Storno/Smena/SmenaNaplata се заштитени од UPDATE/DELETE. Наплатите во затворена смена не се менуваат, а ретроактивна наплата/сторно во затворен период е забранета. Оригиналните ценовни снимки и релациите од PER моделот не се бришат. Нема нова релација за келнерско барање: само менаџерот директно сторнира со причина. Директорот има read-only историја на сторнирања; менаџерот единствен има пристап до смените во UI/API.

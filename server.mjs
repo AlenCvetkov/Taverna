@@ -13,6 +13,14 @@ import { parseProductImage } from './product-images.mjs';
 import { migratePerSchema } from './database-per.mjs';
 import { migrateBillDetails } from './database-bill-details.mjs';
 import { migrateStaffDetails } from './database-staff-details.mjs';
+import { migrateProductSales } from './database-product-sales.mjs';
+import { productSales } from './sales-report.mjs';
+import { migratePriceHistory } from './database-price-history.mjs';
+import { priceComparison } from './price-comparison.mjs';
+import { migrateAttendance } from './database-attendance.mjs';
+import { attendanceReport, assignCard, revokeCard, scanAttendance } from './attendance-store.mjs';
+import { migrateOperations } from './database-operations.mjs';
+import { voidItem, voidHistory, shiftReport, listShifts, savedShift, closeShift } from './operations-store.mjs';
 import { readStaffProfile, directorStaffList } from './staff-data.mjs';
 import { tableData, tableOrders, selectTable, createOrder, payTable, transaction, billHistory, paidBillDetails, overview, recentPayments } from './restaurant-store.mjs';
 
@@ -99,6 +107,10 @@ if (configuredPasswords.every(Boolean) && !db.prepare('SELECT version FROM schem
 await migratePerSchema(db,root,dbPath);
 migrateBillDetails(db,root);
 migrateStaffDetails(db,root);
+migrateProductSales(db,root);
+migratePriceHistory(db,root);
+migrateAttendance(db,root);
+migrateOperations(db,root);
 
 const sessions=new Map(),streams=new Set();
 const userColumns='LiceID AS id,Ime AS name,KorisnickoIme AS username,Pozicija AS role,Sifra AS staff_code,Aktiven AS active,Sol AS salt,LozinkaHash AS password_hash';
@@ -174,7 +186,7 @@ async function api(req,res,url){
  const settle=p.match(/^\/api\/tables\/(\d+)\/pay$/);
  if(settle&&m==='POST'){
   if(!auth(res,u,['waiter','manager']))return;
-  const result=payTable(db,+settle[1],u);changed();return send(res,200,{...result,tables:tableData(db,u.id)});
+  const result=payTable(db,+settle[1],u,await body(req));changed();return send(res,200,{...result,tables:tableData(db,u.id)});
  }
  if(p==='/api/tables'&&m==='POST'){
   if(!auth(res,u,['manager','director']))return;
@@ -190,6 +202,53 @@ async function api(req,res,url){
   if(!db.prepare('SELECT 1 FROM Masa WHERE MasaID=?').get(id))return fail(res,404,'Масата не е пронајдена.');
   try{transaction(db,()=>{db.prepare('UPDATE Masa SET Tip=?,Broj=? WHERE MasaID=?').run(type,number,id);db.prepare('INSERT OR IGNORE INTO MenuvaDirektorMasa VALUES(?,?)').run(u.id,id);});}catch{return fail(res,409,'Оваа ознака на маса веќе постои.');}
   changed();return send(res,200,{tables:tableData(db,u.id)});
+ }
+ const voidRoute=p.match(/^\/api\/order-items\/([1-9]\d*)\/void$/);
+ if(voidRoute&&m==='POST'){
+  if(!auth(res,u,['manager']))return;
+  const result=voidItem(db,u,Number(voidRoute[1]),await body(req));if(!result.duplicate)changed();return send(res,result.duplicate?200:201,result);
+ }
+ if(p==='/api/voids'&&m==='GET'){
+  if(!auth(res,u,['manager','director']))return;return send(res,200,voidHistory(db,url.searchParams));
+ }
+ if(p==='/api/shifts/preview'&&m==='GET'){
+  if(!auth(res,u,['manager']))return;return send(res,200,{report:shiftReport(db,Object.fromEntries(url.searchParams))});
+ }
+ if(p==='/api/shifts'&&m==='GET'){
+  if(!auth(res,u,['manager']))return;return send(res,200,{shifts:listShifts(db)});
+ }
+ if(p==='/api/shifts'&&m==='POST'){
+  if(!auth(res,u,['manager']))return;const result=closeShift(db,u,await body(req));return send(res,result.duplicate?200:201,result);
+ }
+ const shiftRoute=p.match(/^\/api\/shifts\/([1-9]\d*)$/);
+ if(shiftRoute&&m==='GET'){
+  if(!auth(res,u,['manager']))return;return send(res,200,savedShift(db,Number(shiftRoute[1])));
+ }
+ if(p==='/api/reports/prices'&&m==='GET'){
+  if(!auth(res,u,['director']))return;
+  return send(res,200,priceComparison(db,url.searchParams));
+ }
+ if(p==='/api/attendance'&&m==='GET'){
+  if(!auth(res,u,['director']))return;
+  return send(res,200,attendanceReport(db,url.searchParams));
+ }
+ if(p==='/api/attendance/cards'&&m==='POST'){
+  if(!auth(res,u,['director']))return;
+  return send(res,200,assignCard(db,u,await body(req)));
+ }
+ if(p==='/api/attendance/scan'&&m==='POST'){
+  if(!auth(res,u,['director']))return;
+  return send(res,200,scanAttendance(db,u,await body(req)));
+ }
+ const revoke=p.match(/^\/api\/attendance\/cards\/([1-9]\d*)$/);
+ if(revoke&&m==='DELETE'){
+  if(!auth(res,u,['director']))return;
+  const id=Number(revoke[1]);if(!Number.isSafeInteger(id))return fail(res,400,'Невалидна картичка.');
+  return send(res,200,revokeCard(db,id));
+ }
+ if(p==='/api/reports/products'&&m==='GET'){
+  if(!auth(res,u,['director']))return;
+  return send(res,200,productSales(db,url.searchParams));
  }
  if(p==='/api/overview'&&m==='GET'){if(!auth(res,u,['manager','director']))return;return send(res,200,overview(db));}
  if(p==='/api/overview/recent'&&m==='GET'){if(!auth(res,u,['manager','director']))return;return send(res,200,{recent:recentPayments(db)});}
