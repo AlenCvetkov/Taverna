@@ -1,6 +1,14 @@
 # Taverna POS
 
+<<<<<<< Updated upstream
 Lokalna aplikacija za ugostitelski objekt. Sekoj vraboten se najavuva so svoj Gmail/email, lozinka i uloga.
+=======
+Lokalna web-aplikacija za restoran: najava na vraboteni, raspored na masi, vnes na narachki, dodatoci, cenovnik i naplata. Raboti na kompjuter, tablet i telefon.
+
+Таверна служи за внатрешна евиденција на ресторанскиот процес. Фискалните сметки и фискализацијата целосно ги спроведува ресторанот надвор од апликацијата; Таверна не издава фискални сметки и нема интеграција со фискални уреди или системи. „Сметка“, „наплата“, „сторно“ и затворање смена во апликацијата се внатрешни евиденции и дејства. Евидентираната наплата не потврдува издадена фискална сметка.
+
+Proektot e izgraden so postoechkata tehnologija: Node.js 24.15+, `node:sqlite`, i obichen HTML/CSS/JavaScript. Nema eksterni npm paketi ili poseben databazen server.
+>>>>>>> Stashed changes
 
 ## Startuvanje
 
