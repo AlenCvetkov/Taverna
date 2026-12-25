@@ -2,12 +2,14 @@
   "name": "taverna-pos",
   "version": "0.1.0",
   "private": true,
-  "description": "Local restaurant ordering and management MVP",
-  "engines": {
-    "node": ">=24.15"
-  },
+  "description": "Optional Taverna Spring Boot launcher and browser/API regression tests",
+  "engines": { "node": ">=24.15" },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "dev": "node --env-file-if-exists=.env server.mjs"
-  }
+    "dev": "node --env-file-if-exists=.env server.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:api": "node scripts/run-tests.mjs api",
+    "test:ui": "node scripts/run-tests.mjs ui"
+  },
+  "type": "module"
 }

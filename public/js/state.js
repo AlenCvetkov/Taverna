@@ -1,0 +1,46 @@
+// Shared, in-memory UI state. Persistent data and permission checks belong on the server.
+export const state = {
+  user: null,
+  tables: [],
+  products: [],
+  searchResults: [],
+  idempotencyKey: '',
+  selectedId: null,
+  draft: [],
+  query: '',
+  activeResult: 0,
+  qty: 1,
+  addonTarget: null,
+  view: 'Маси и нарачки',
+  events: null,
+  tableScope: 'all',
+  voidFilters: {
+    period: 'today',
+    q: '',
+  },
+  voidPageRequest: 0,
+  shiftFilters: {
+    fromLocal: '',
+    toLocal: '',
+  },
+  shiftSavedId: null,
+  shiftPageRequest: 0,
+  priceFilters: {
+    date: '',
+    q: '',
+  },
+  priceSelectedId: null,
+  priceRequest: 0,
+  attendanceFilters: {
+    period: 'today',
+    personId: '',
+  },
+  attendanceRequest: 0,
+  attendanceFeedback: null,
+  salesFilters: {
+    period: 'today',
+    kind: 'all',
+    q: '',
+  },
+  salesRequest: 0,
+};

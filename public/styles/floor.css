@@ -1,0 +1,136 @@
+.floor-panel .floor-window { margin:0 16px 16px; max-height:68vh; }
+.floor-window { min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; background:#f8f6ef; border-radius:14px; border:1px solid #e6dcc9; }
+.floor-window .blueprint {
+  position:relative; isolation:isolate; width:1060px; margin:0 auto; border:0; overflow:hidden;
+  background:radial-gradient(#dacfb9 1px,transparent 1.2px) 0 0/20px 20px,#fffcf5;
+  border-radius:0;
+}
+.blueprint .floor-table {
+  z-index:4; transform:none; min-height:0; padding:0; gap:1px; border-radius:13px;
+  box-shadow:0 3px 0 #82480824,0 6px 14px #68340210;
+}
+.blueprint .floor-table:hover {transform:none;filter:brightness(.98)}
+.blueprint .floor-table b { font:800 17px/1.1 Manrope,sans-serif; }
+.blueprint .floor-table :is(span,small){font:700 10px/1.15 'Segoe UI',sans-serif;}
+.blueprint .floor-table.round { border-radius:50%; }
+.blueprint .floor-table:is(.square,.wide) {border-radius:5px;}
+#floor-editor .room-delete {width:100%;}
+#floor-editor .room-delete summary {color:#9e0b0b;font-weight:700;cursor:pointer;font-size:13px;padding:7px 0;}
+#floor-editor .room-delete p {margin:5px 0 9px;line-height:1.45;}
+#floor-editor .room-delete button {width:100%;margin-top:8px;}
+.plan-line,.plan-zone,.plan-label { position:absolute; pointer-events:none; color:#764113; }
+.plan-line { height:18px; margin-top:-9px; transform-origin:left center; z-index:2; }
+.plan-line::after {content:'';position:absolute;inset:6px 0;background:#70503d;border-radius:8px;}
+.plan-zone {z-index:1; background:#efb84718; border:2px dashed #c18d47; border-radius:12px;}
+.plan-label {z-index:3;}
+:is(.plan-label,.plan-zone) strong { display:inline-block; padding:5px 10px; margin:6px; background:#fff0c5; font-size:16px; border-radius:7px; overflow-wrap:anywhere; max-width:245px; }
+.plan-label strong { margin:0; background:white; border:1px solid #ead7b4; }
+#floor-editor {
+  width:min(1520px,96vw); height:min(930px,94dvh); max-width:none; max-height:none;
+  padding:0; border:none; margin:auto; background:#fffdf8; color:#44240b; border-radius:22px;
+  box-shadow:0 25px 100px #321b0840; overflow:hidden;
+}
+#floor-editor[open] { display:flex;flex-direction:column; }
+#floor-editor::backdrop {background:#2917088f;backdrop-filter:blur(4px);}
+body:has(#floor-editor[open]) { overflow:hidden; }
+#floor-editor header,.floor-tools,.drawing footer,.desk-row {display:flex; gap:8px;align-items:center;}
+#floor-editor header { padding:18px 24px; background:white; border-bottom:1px solid #efdfbe; }
+#floor-editor header div,.drawing footer span { margin-right:auto; }
+#floor-editor h2 { font-size:22px;margin:2px 0 0; }
+#floor-editor header small { font-weight:800;letter-spacing:1.8px;font-size:10px;color:#9e530b; }
+#floor-editor button:not(.floor-table,.primary) { min-height:37px; padding:7px 12px; border:1px solid #e8d8bf; background:white; border-radius:10px; color:#653916;font:700 13px 'Segoe UI',sans-serif; }
+#floor-editor button:disabled {opacity:.4;}
+#floor-editor button:not(.floor-table):is([aria-pressed=true],:hover):enabled {background:#f5c827;color:#422106;border-color:#e8ac27;}
+#floor-editor :focus-visible {outline:3px solid #9e530b; outline-offset:1px;}
+.floor-tools {padding:12px 20px;overflow:auto;flex-shrink:0;}
+.floor-tools button {white-space:nowrap;}
+.floor-tools [data-action=undo] {margin-left:auto;}
+.floor-body {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:14px;padding:0 20px 14px;}
+.drawing {display:flex;flex-direction:column;min-width:0;min-height:0;}
+.drawing .floor-window {flex:1;}
+.drawing footer {padding:10px 0 0;font-size:13px;color:#754820;}
+.drawing .blueprint {touch-action:none;user-select:none;cursor:crosshair;}
+.drawing .blueprint[data-mode=move] {cursor:default;}
+.drawing .blueprint[data-mode=move] :is(.floor-table,[data-mark]) {cursor:grab;pointer-events:auto;}
+.drawing .blueprint:not([data-mode=move]) .floor-table {pointer-events:none;}
+.drawing .focused {outline:3px solid #ae640d;outline-offset:3px;}
+.drawing .focused.plan-line::after {background:#f5a627;}
+.inspector {overflow:auto; min-height:0; padding:1px 4px;}
+.inspector section {padding:14px;background:white;border:1px solid #ecdfcc;border-radius:15px;margin-bottom:10px;display:grid;gap:10px;}
+.inspector h3 {font-size:15px;margin:0;}
+.inspector label,.inspector p {font-size:12px;color:#704626;font-weight:600;margin:0;}
+.inspector :is(input,select) {width:100%;min-width:0;padding:7px 8px;font-size:14px;border:1px solid #e7d6be;border-radius:8px;background:white;color:#482b12;accent-color:#da8a10;}
+.inspector label :is(input,select) {margin-top:5px;}
+.desk-row button {white-space:nowrap;}
+#floor-editor .inspector button.danger {color:#9e0b0b;}
+#plan-error:not(:empty) {padding:10px 20px;background:#fff1eb;color:#9e0b0b;font-weight:700;}
+@media(max-width:820px){
+  #floor-editor {width:100vw;height:100dvh;border-radius:0;}
+  #floor-editor header {padding:10px;gap:4px;}
+  #floor-editor header h2 {font-size:15px;}
+  #floor-editor header small {display:none;}
+  #floor-editor header .primary {padding:8px;}
+  .floor-tools {padding:8px;}
+  .floor-body {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) min(30dvh,245px);gap:6px;padding:0 8px 8px;}
+  .drawing footer {font-size:11px;padding-top:4px;}
+  .drawing footer button {white-space:nowrap;}
+  .inspector {display:flex;gap:8px;overflow:auto;}
+  .inspector section {flex:1 0 212px;align-content:start;margin:0;padding:10px;overflow:auto;}
+  .floor-panel .panelhead {flex-wrap:wrap;gap:10px;}
+  .floor-panel .floor-window {margin:0 6px 10px;}
+}
+
+.drawing .blueprint[data-mode=pan] {cursor:grab;}
+.drawing .blueprint[data-mode=pan]:active {cursor:grabbing;}
+
+/* Waiter detail keeps the controls in view while the items scroll. */
+.waiter-table {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: calc(100vh - 126px);
+  height: calc(100dvh - 126px);
+  min-height: 320px;
+  overflow: hidden;
+}
+.waiter-table header, .table-buttons, .table-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.waiter-table header, .waiter-table footer { padding: 16px 22px; }
+.waiter-table h1 { font-size: 22px; margin: 0; white-space: nowrap; }
+.waiter-table header span {
+  margin-left: auto;
+  color: var(--brown);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.waiter-table #orders { overflow: auto; }
+.waiter-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.waiter-table :is(th,td) { padding: 14px 22px; text-align: right; vertical-align: top; }
+.waiter-table th { position: sticky; top: 0; background: var(--honey); color: var(--brown); }
+.waiter-table td { border-bottom: 1px solid var(--line); }
+.waiter-table :is(td,th):first-child { text-align: left; width: 52%; overflow-wrap: anywhere; }
+.waiter-table td small { display: block; margin-top: 4px; color: var(--muted); }
+.waiter-table footer { border-top: 1px solid var(--line); background: var(--bg); }
+.table-sum { margin-bottom: 12px; font-weight: 700; }
+.table-sum strong { margin-left: auto; font-size: 22px; }
+.table-sum small { color: var(--brown); }
+.table-buttons { justify-content: space-between; }
+.table-buttons button { min-height: 48px; min-width: 155px; }
+.table-buttons button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 720px) {
+  .app:has(.waiter-table) .side { display: none; }
+  .content:has(.waiter-table) { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .waiter-table {
+    height: calc(100vh - 73px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 73px - env(safe-area-inset-bottom));
+  }
+  .waiter-table header, .waiter-table footer { padding: 12px; }
+  .waiter-table h1, .table-sum strong { font-size: 18px; }
+  .waiter-table :is(th,td) { padding: 12px 5px; font-size: 13px; }
+  .waiter-table :is(th,td):first-child { padding-left: 12px; width: 38%; }
+  .waiter-table :is(th,td):last-child { padding-right: 12px; }
+  .table-buttons button { min-width: 0; flex: 1; padding: 10px 4px; font-size: 14px; }
+}

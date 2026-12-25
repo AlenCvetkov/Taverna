@@ -1,29 +1,57 @@
 # Taverna POS
 
-Lokalna web-aplikacija za restoran: najava na vraboteni, raspored na masi, vnes na narachki, dodatoci, cenovnik i naplata. Raboti na kompjuter, tablet i telefon.
+Локална веб-апликација за ресторан со Java 21, Spring Boot, Spring JDBC и SQLite. Интерфејсот е во HTML, CSS и JavaScript. [Мапа на кодот](docs/PROJECT-STRUCTURE.md) · [Релации во базата](docs/PER-SCHEMA.md)
 
-Proektot e izgraden so postoechkata tehnologija: Node.js 24.15+, `node:sqlite`, i obichen HTML/CSS/JavaScript. Nema eksterni npm paketi ili poseben databazen server.
+## Учење во IntelliJ IDEA
 
-## Startuvanje
+Почни со [отворање маса и зачувување нарачка](docs/PROJECT-STRUCTURE.md). Водичот ги поврзува HTTP патеките со контролерите, сервисите, SQL методите и тестовите. За проба користи посебна Run конфигурација со аргументот `--demo`.
 
-1. Instaliraj Node.js 24.15 ili ponov.
-2. Vo GitHub Desktop napravi **Open in Terminal** za repo-papkata.
-3. Kopiraj `.env.example` vo `.env` i vnesi lokalni vrednosti ako sakash da gi podesish smetkite za primer.
-4. Startuvaj so:
+## Стартување во IntelliJ IDEA
 
-   ```powershell
-   npm start
-   ```
+1. Отвори го коренот на проектот со `pom.xml` и вчитај го како Maven проект.
+2. Избери JDK 21 или понов и почекај IntelliJ да ги преземе зависностите.
+3. Стартувај [TavernaApplication.java](src/main/java/mk/taverna/TavernaApplication.java) со Run. Работната папка треба да биде коренот на проектот.
+4. Отвори [localhost на порта 4175](http://localhost:4175) и најави се со постојната сметка.
 
-5. Na kompjuterot otvori [http://localhost:4175](http://localhost:4175).
+## Стартување преку терминал
 
-Podrazbiranata baza e `data/taverna.sqlite`. `PORT` i `SQLITE_PATH` mozat da se promenat preku `.env`. SQLite ne koristi databazno korisnichko ime ili lozinka. Podatocite vo `data/` i `.env` se lokalni i ignorirani od Git.
+Во PowerShell од папката на проектот, со JDK 21+ достапен преку `JAVA_HOME` или `PATH`, изврши
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+За да изградиш самостоен JAR и да го стартуваш
+
+```powershell
+.\mvnw.cmd clean package
+java -jar target/taverna.jar
+```
+
+На macOS и Linux користи `./mvnw`. Ако го користиш стариот терминал со Node.js 24.15+, `npm start` го стартува истиот Java сервер. Скриптата го проверува JAR-от и го гради по промена на кодот. На Windows ја препознава и Java околината на IntelliJ IDEA.
+
+Стартувај само една копија на истата порта. Ако портата е зафатена, провери дали апликацијата веќе е отворена. Исклучи ја старата верзија со Ctrl+C во нејзиниот терминал пред првото стартување на Spring Boot. По рестарт најави се повторно.
+
+## Поставки и база
+
+Серверот ја отвора `data/taverna.sqlite` од работната папка. DBeaver ја користи истата SQLite датотека. За друга конфигурација копирај `.env.example` во `.env`. Користи вредности без наводници, со коси црти `/` во патеките. Променливите од системот имаат предност.
+
+- `PORT` по правило е 4175. Вредност 0 избира слободна порта.
+- `BIND_ADDRESS` стандардно е `127.0.0.1` за работа само на својот уред.
+- `SQLITE_PATH` ја задава патеката до SQLite базата.
+- За празна база креирај директор преку почетниот екран или постави ги сите четири променливи `SEED_*_PASSWORD` пред првото стартување. Внесените лозинки се чуваат како scrypt хашеви. Постојните корисници не се препишуваат.
+
+## Демо за друг компјутер
+
+Во пакетот за Windows x64 се вклучени Java и апликацијата. Распакувај го со **Extract All** и отвори **Taverna Demo.cmd**. Прелистувачот се отвора автоматски. Корисничките имиња и привремената лозинка се испишуваат во терминалот.
+
+Секое демо работи на слободна порта само на тој компјутер и отвора нова привремена база. Внеси само пример податоци. За повторно создавање на архивата по `package` користи `scripts/package-demo.ps1 -Runtime 'C:/path/to/extracted-jre'` со распакувана дистрибуција на Java 21 за Windows x64 која смее да се споделува. За демо од изворниот проект на Windows можеш да извршиш и `java -jar target/taverna.jar --demo`.
 
 ## Prva najava i smetki
 
 Najavata bara samo korisnichko ime i lozinka. Ako bazata nema korisnici, se pojavuva prvichno postavuvanje za direktor — isto so korisnichko ime i lozinka; prikazhnoto ime se postavuva od korisnichkoto ime.
 
-Po zelba, cetirite primer-smetki mozat da se kreiraat/azhuriraat ednash so lokalni environment promenlivi. Vo `.env` postavi gi site cetiri vrednosti:
+Po zelba, cetirite primer-smetki mozat da se kreiraat vo prazna baza so lokalni environment promenlivi. Vo `.env` postavi gi site cetiri vrednosti:
 
 ```env
 SEED_KELNER1_PASSWORD=
@@ -32,7 +60,7 @@ SEED_MENADZER_PASSWORD=
 SEED_DIREKTOR_PASSWORD=
 ```
 
-Popolni gi praznite vrednosti so lozinkite shto gi dogovoril sopstvenikot na instalacijata. Koga se vneseni site cetiri, pri sledniot start migracijata ednash gi kreira ili azhurira primer-smetkite, pa potoa ne gi menuva. Lozinkite se hash-iraat so `scrypt`; ne se zapisani vo izvorniot kod ili GitHub.
+Popolni gi praznite vrednosti so lozinkite shto gi dogovoril sopstvenikot na instalacijata. Koga se vneseni site cetiri, pri sledniot start migracijata gi kreira primer-smetkite samo vo prazna baza, pa potoa ne gi menuva. Lozinkite se hash-iraat so `scrypt`; ne se zapisani vo izvorniot kod ili GitHub.
 
 | Uloga | Korisnichko ime | Sifra |
 |---|---|---|
@@ -48,7 +76,7 @@ Smetkite se vo lokalnata databaza. GitHub ja prenesuva aplikacijata, ne SQLite f
 ### Kelner
 
 - Po najava vednash se prikazhuvaat masite.
-- Slobodna masa e zelena; zafatena masa e crvena.
+- Слободните маси се златножолти, а зафатените се означени со темноцрвена боја. Двете состојби имаат и текстуална ознака.
 - Klik na slobodna masa otvora nova narachka. Klik na zafatena prikazhuva aktivnite narachki i dava opcija za nova.
 - Artikli se prebaruvaat po shifra ili ime. Strelicki gore/dolu i Enter rabotat za izbor; kopcheto **Dodadi** e pogodeno za dopir.
 - Sekoj red na narachka e oddelen i ima kolichina, kratka zabeleshka, dodatoci i brishenje.
@@ -98,19 +126,13 @@ Vo DBeaver otvori **taverna.sqlite**, pritisni **F5**, pa Tables. Za dijagram se
 2. Startuvaj `npm start` na kompjuterot i ostavi go terminalot da raboti.
 3. Vo terminalot najdi ja adresata shto pocnuva so `Telefon:` i otvori ja na telefonot, na primer `http://10.0.0.15:4175`.
 
-Ne koristi `localhost` na telefonot: toa se odnesuva na samiot telefon. Ako LAN-linkot ne raboti, dozvoli Node.js vo Windows Firewall na privatnata mreza i proveri dali telefonot e na istata mreza. IP-adresata moze da se smeni, pa koristi ja tekovnata adresa od terminalot.
+Ne koristi `localhost` na telefonot: toa se odnesuva na samiot telefon. Ako LAN-linkot ne raboti, proveri gi dozvolite za Java vo Windows Firewall na privatnata mreza i proveri dali telefonot e na istata mreza. IP-adresata moze da se smeni, pa koristi ja tekovnata adresa od terminalot.
 
-## Migracii
+## Верзии на базата
 
-Serverot gi primenuva migraciite ednash po verzija pri startuvanje:
+Spring Boot ја проверува табелата `schema_migrations` во [Schema.java](src/main/java/mk/taverna/config/Schema.java). Тековната верзија е 15. Нова база почнува со 006 и ги применува 007–015. На постојните PER бази со верзии 6–15 се додаваат само миграциите што недостигаат. Одделно се проверува почетното внесување на пример корисници.
 
-1. `migrations/001_initial_schema.sql` — osnovni tabeli, ogranicuvanja i indeksi.
-2. `migrations/002_add_order_indexes.sql` — indeksi za stavki, dodatoci i naplati.
-3. Migracija verzija 3 vo `server.mjs` — ednokratno kreiranje/azhuriranje primer-smetki od lokalni `.env` vrednosti.
-
-4. `migrations/004_named_restaurant_schema.sql` — preimenuvanje na domenskite tabeli, Kujna/Shank/Dodatok podtipovi, validacija na kelnerski shifri, kataloshki views i zachuvuvanje na istorijata; se primenuva atomski preku `database-schema.mjs`. Verzija 3 za smetkite mozhe da se izvrshi podocna ako `.env` ne bil popolnet.
-
-Starata SQLite data-file e ignorirana od Git. Ako se kopira proektot na drug kompjuter, migraciite se izvrshuvaat nad negovata lokalna baza.
+Миграциите 001–005 се дел од историјата на проектот. За стара база пред PER 006 прво надгради резервна копија со претходниот Node.js сервер. Java одбива да ја отвори старата шема. Пред надградба на постојна инсталација зачувај SQLite резервна копија.
 
 ## Git commit hronologija
 
@@ -124,7 +146,7 @@ Slednive tocki ja belezhat rabotata vo redosledot vo koj e commit-irana:
 | `a32caef` — Use an available default local port | Podrazbiranata porta e promeneta na 4175 za da se izbegne sudirot na 4173. |
 | `d360aa2` — Simplify first-run account setup | Prvichnoto postavuvanje e skrateno na korisnichko ime i lozinka; prikazhnoto ime se postavuva od korisnichkoto ime. |
 | `a1a2ccf` — Configure demo staff accounts from local environment | Dodadeni `.env` promenlivi i kod za bezbedno lokalno podesuvanje primer-smetki, bez lozinki vo Git. |
-| `d2bd8ae` — Seed demo accounts from local environment once | Primer-smetkite se kreiraat/azhuriraat ednash od `.env`, so hash-irani lozinki. |
+| `d2bd8ae` — Seed demo accounts from local environment once | Primer-smetkite se kreiraat vo prazna baza od `.env`, so hash-irani lozinki. |
 | Named restaurant schema (ovaa promena) | Lice, Kujna, Shank, Dodatok, Masa, Narachka, StavkaNaNarachka, DodatokNaStavka; Artikl i Naplata; migracija so zachuvani podatoci, DB validacija na 001–099 i DBeaver pregledi. |
 
 ## Proverki i ogranicuvanja
@@ -133,7 +155,7 @@ Slednive tocki ja belezhat rabotata vo redosledot vo koj e commit-irana:
 - Sveza SQLite baza e startuvana so migraciite; se provereni tabelite, pochetniot raspored i hash-iranjeto na primer-smetkite.
 - Narachkite i pregledot se za lokalna rabota/LAN. Za produkcija so oddaleni lokacii treba centralna databaza, HTTPS, bekap i dopolnitelna bezbednosna proverka.
 
-Proverka na imenovanata shema: `node verify-schema.mjs`. Koristi posebna privremena baza i port 4199; proveruva svezi migracii, najava, narachka so dodatok i suma, dvojno prakjanje, naplata, restart i nedozvoleni shifri. Lokalnata postoechka baza e proverena so sporedba na site redovi pred/po migracijata i `PRAGMA foreign_key_check` / `integrity_check`.
+Proverka na imenovanata shema: `node tests/api/verify-schema.mjs`. Koristi posebna privremena baza i port 4199; proveruva svezi migracii, najava, narachka so dodatok i suma, dvojno prakjanje, naplata, restart i nedozvoleni shifri. Lokalnata postoechka baza e proverena so sporedba na site redovi pred/po migracijata i `PRAGMA foreign_key_check` / `integrity_check`.
 
 ## Мои маси / Сите маси
 
@@ -149,9 +171,9 @@ Proverka na imenovanata shema: `node verify-schema.mjs`. Koristi posebna privrem
 
 ## PER миграција — по commit `530a302`
 
-Миграцијата 006 го применува договорениот модел и автоматски прави SQLite backup со наставка `.before-per-...sqlite` покрај базата пред промената. Се зачувуваат сметките, хашираните лозинки, артиклите/сликите, количините, забелешките, историските цени и наплатите. Старите групи на нарачки се пренесуваат во нарачани редови во Narachka; Prakanje ги групира редовите од едно поднесување и спречува двојно зачувување. Старите наплатени нарачки се групираат во Smetka според масата и моментот на наплата. Ако историските суми не се совпаѓаат или наплатите се двосмислени, миграцијата се поништува.
+Стариот Node.js сервер при премин на 006 правеше SQLite backup со наставка `.before-per-...sqlite` покрај базата пред промената. Се зачувуваат сметките, хашираните лозинки, артиклите/сликите, количините, забелешките, историските цени и наплатите. Старите групи на нарачки се пренесуваат во нарачани редови во Narachka; Prakanje ги групира редовите од едно поднесување и спречува двојно зачувување. Старите наплатени нарачки се групираат во Smetka според масата и моментот на наплата. Ако историските суми не се совпаѓаат или наплатите се двосмислени, миграцијата се поништува.
 
-Проверки: `node verify-schema.mjs` и `node verify-per.mjs`. Вториот тест проверува споделена маса, повеќе артикли, автор по ставка, датуми недостапни за келнер, M:N директор–маса, историски цени, паралелни нарачки, повторна наплата, релации и restart. Миграцијата дополнително е проверена врз копија од постоечката локална база.
+Проверки: `node tests/api/verify-schema.mjs` и `node tests/api/verify-per.mjs`. Вториот тест проверува споделена маса, повеќе артикли, автор по ставка, датуми недостапни за келнер, M:N директор–маса, историски цени, паралелни нарачки, повторна наплата, релации и restart. Миграцијата дополнително е проверена врз копија од постоечката локална база.
 
 ## Детали за наплатена сметка
 
@@ -159,7 +181,7 @@ Proverka na imenovanata shema: `node verify-schema.mjs`. Koristi posebna privrem
 
 Деталите се достапни само за најавен менаџер/директор преку `GET /api/bills/:id`. Директниот линк работи по освежување и најавување, а „Назад кон прегледот“ враќа на списокот. Ако за стара сметка нема целосни зачувани ставки, се прикажува јасна порака и оригиналниот наплатен износ.
 
-Миграција 007 додава read-only views `SmetkaStavkiPregled` и `SmetkaDodatociPregled`, кои ги користат историските снимки во Narachka/DodatokNaNarachka. Не се менуваат износите или податоците на старите сметки. Проверка: `node verify-bill-details.mjs`. Commit: `Add paid bill details and director-only employee profiles`.
+Миграција 007 додава read-only views `SmetkaStavkiPregled` и `SmetkaDodatociPregled`, кои ги користат историските снимки во Narachka/DodatokNaNarachka. Не се менуваат износите или податоците на старите сметки. Проверка: `node tests/api/verify-bill-details.mjs`. Commit: `Add paid bill details and director-only employee profiles`.
 
 ## Податоци за вработени — само за директор
 
@@ -169,7 +191,7 @@ Proverka na imenovanata shema: `node verify-schema.mjs`. Koristi posebna privrem
 
 Само директорот може да ги чита овие податоци преку GET /api/users или менува преку PATCH /api/users/:id. Најавувањето, /api/me, нарачките и сметките не ги содржат новите приватни полиња, ни за сопствениот профил на келнер или менаџер. Лозинките, улогите и нарачките не се менуваат при уредување на платата/контактите.
 
-Платата се претвора од внесен децимален износ со точна целобројна пресметка, најмногу две децимали. Дозволени се точка или запирка. Телефонот прифаќа 7–15 цифри со +, празни места, загради и цртички. Проверки: node verify-staff-details.mjs и node verify-staff-details-ui.mjs. Commit: `Add paid bill details and director-only employee profiles`.
+Платата се претвора од внесен децимален износ со точна целобројна пресметка, најмногу две децимали. Дозволени се точка или запирка. Телефонот прифаќа 7–15 цифри со +, празни места, загради и цртички. Проверки: node tests/api/verify-staff-details.mjs и node --experimental-vm-modules tests/ui/verify-staff-details-ui.mjs. Commit: `Add paid bill details and director-only employee profiles`.
 
 ## Продадени артикли и собирање на формата за вработен
 
@@ -181,7 +203,7 @@ Proverka na imenovanata shema: `node verify-schema.mjs`. Koristi posebna privrem
 
 Во Корисници, „Додај вработен“ е затворена секција што се отвора/затвора со клик или тастатура. „Откажи“ го чисти внесот и ја затвора формата. По успешно додавање повторно е затворена; при грешка внесот останува. Известувањата за нарачки не ја ресетираат отворената форма.
 
-Проверките се во verify-product-sales.mjs и verify-product-sales-ui.mjs. Овие промени се вклучени во commit „Add manager-only item voids and shift closing“.
+Проверките се во tests/api/verify-product-sales.mjs и tests/ui/verify-product-sales-ui.mjs. Овие промени се вклучени во commit „Add manager-only item voids and shift closing“.
 
 
 ## Споредба на цени — само директор
@@ -209,8 +231,8 @@ Director-only API: GET /api/attendance?period=today|month|all&personId=..., POST
 
 ## Проверки за споредба на цени и присуство
 
-- node verify-price-attendance.mjs — посебна привремена база и localhost:4191; права за сите улоги, вистински/недостасувачки историски цени, тригери, картички, наизменичен влез/излез, повторени барања, замена, смена преку полноќ, FK и restart.
-- node verify-price-attendance-ui.mjs — директорско мени, табела/дијаграм без лажна нула, скриени кодови, празна евиденција, зачуван внес при грешка и заштита од задоцнет одговор по промена на екран.
+- node tests/api/verify-price-attendance.mjs — посебна привремена база и localhost:4191; права за сите улоги, вистински/недостасувачки историски цени, тригери, картички, наизменичен влез/излез, повторени барања, замена, смена преку полноќ, FK и restart.
+- node --experimental-vm-modules tests/ui/verify-price-attendance-ui.mjs — директорско мени, табела/дијаграм без лажна нула, скриени кодови, празна евиденција, зачуван внес при грешка и заштита од задоцнет одговор по промена на екран.
 
 При npm start миграциите 010 и 011 се применуваат еднаш; старите корисници, маси и нарачки се задржуваат. За DBeaver освежи ја истата SQLite конекција со F5: новите ентитети се под Tables, PrisustvoPregled под Views. Локалните податоци и резервни копии остануваат надвор од Git.
 
@@ -239,12 +261,30 @@ Director-only API: GET /api/attendance?period=today|month|all&personId=..., POST
 
 При нова наплата интерфејсот задолжително бара Готово или Картичка. Naplata.Nacin ги чува cash/card; старите наплати остануваат unknown („Незаведен начин“). За компатибилност, стар клиент што не испраќа начин исто така се бележи како unknown. Системот не обработува банкарска трансакција: ова е евиденција на избраниот начин на наплата. Ако сумата се промени додека е отворен прозорецот за наплата, се бара повторно отворање за проверка.
 
-Миграција 012 (database-operations.mjs): Storno, Smena, SmenaNaplata, StornoPregled, Naplata.Nacin и ажурирани изведени пресметки. Постојните лозинки, маси, нарачки, додатоци и наплати се зачувуваат. При npm start се применува еднаш. Во DBeaver освежи ја конекцијата со F5.
+Миграција 012 (migrations/012_voids_and_shifts.sql): Storno, Smena, SmenaNaplata, StornoPregled, Naplata.Nacin и ажурирани изведени пресметки. Постојните лозинки, маси, нарачки, додатоци и наплати се зачувуваат. При npm start се применува еднаш. Во DBeaver освежи ја конекцијата со F5.
 
 API: POST /api/order-items/:id/void (менаџер), GET /api/voids (менаџер/директор), GET /api/shifts/preview, GET/POST /api/shifts и GET /api/shifts/:id (само менаџер). Периодот се испраќа како fromLocal/toLocal (YYYY-MM-DDTHH:mm:ss) во Europe/Skopje; серверот го претвора во UTC. Непостоечки/двосмислен час при промена на летно/зимско сметање се одбива со јасна порака.
 
-Проверки: node verify-operations.mjs и node verify-operations-ui.mjs. API тестот користи одделна база и порта 4192: дозволи, истовремени/повторени барања, причина, целосно сторно со додатоци, нето суми, ослободување маса, наплата, поделба по автор, избран период, DST, застарен преглед, непроменлив извештај, преклопување, FK/integrity и restart. UI тестот проверува улоги, дијалози, зачуван внес при грешка, избор на наплата, промена на период, зачувана смена и задоцнети одговори. За визуелната проверка се користи само посебна пробна база; нема внесени пробни сторнирања/затворања во вистинската база.
+Проверки: node tests/api/verify-operations.mjs и node --experimental-vm-modules tests/ui/verify-operations-ui.mjs. API тестот користи одделна база и порта 4192: дозволи, истовремени/повторени барања, причина, целосно сторно со додатоци, нето суми, ослободување маса, наплата, поделба по автор, избран период, DST, застарен преглед, непроменлив извештај, преклопување, FK/integrity и restart. UI тестот проверува улоги, дијалози, зачуван внес при грешка, избор на наплата, промена на период, зачувана смена и задоцнети одговори. За визуелната проверка се користи само посебна пробна база; нема внесени пробни сторнирања/затворања во вистинската база.
 
 ## Commit — 29.11.2026: Add manager-only item voids and shift closing
 
 Во овој commit се вклучени сторнирање со причина само од менаџер, директорска/менаџерска историја, менаџерско затворање смена со рачен период, избор готово/картичка, непроменливи извештаи и заштита од повторени барања. Вклучени се и претходно подготвените продажни извештаи, споредба на историски цени, присуство со пробен внес на картичка и собирање на формата за додавање вработен. Миграции 009–012, документација и API/UI проверки се дел од испораката. Локалните бази, резервните копии, лозинките и пробните податоци не се дел од commit.
+
+## Прередување на кодот — 06.12.2026
+
+Големиот `app.js` е поделен на модули по функции во `public/js/features/`, со посебни `state.js`, API и навигација. Четирите inline CSS блока од `index.html` се издвоени во `public/styles/`, со истиот редослед и правила. Серверскиот код е поделен на рути, сервиси и конекција/миграции; коренскиот `server.mjs` останува влезна точка. Сликите се во `public/assets/`, а заедничките функции во `shared/`.
+
+Командата `npm start`, `.env` променливите и `data/taverna.sqlite` остануваат исти. Овој запис ја опишува претходната Node.js верзија. Тековната Java верзија се гради со Maven. По прередувањето рестартирај го претходно отворениот сервер и освежи го прелистувачот.
+
+Сите проверки: `npm test`. Само серверски: `npm run test:api`; само интерфејс: `npm run test:ui`. Постојните 12 проверки се преместени во `tests/api/` и `tests/ui/`. Додадени се проверки за HTTP вчитување на модулите/CSS и за келнерскиот тек низ вистинските модули. За објаснување на секоја папка и датотека види [docs/PROJECT-STRUCTURE.md](docs/PROJECT-STRUCTURE.md).
+
+## Готовина — преглед на тековна сметка
+
+На зафатена маса отвори „Наплати и ослободи маса“, па избери **„Готовина — преглед“**. Се прикажуваат сите активни ставки на масата, количините, цените од моментот на нарачување, додатоците, забелешките и вкупната сума. Сторнираните ставки се исклучени. „Освежи“ ги презема најновите ставки, вклучувајќи ги нарачките додадени од друг келнер.
+
+„Печати ливче“ го отвора системскиот прозорец за печатење на прелистувачот. Ливчето е означено **„ПРЕГЛЕД НА СМЕТКА — НЕ Е ФИСКАЛНА СМЕТКА“** и „Нема евидентирана наплата“. Print изгледот го печати само ливчето, со ширина до 72 mm за печатач со соодветно избрана хартија; може да се зачува и како PDF. За физичко печатење треба инсталиран печатач во оперативниот систем. Нема директна интеграција со фискален уред или автоматско ESC/POS печатење.
+
+Отворање, печатење, повторно печатење и откажување на прегледот **не ја менуваат базата**, не ја затвораат масата и не додаваат наплата во прометот/продадените артикли/смените. Нарачките остануваат зачувани во системот како неплатени. „Потврди вистинска наплата“ е посебно дејство: избор Готово или Картичка и „Наплати и ослободи“. Ова не издава фискална сметка.
+
+API: `GET /api/tables/:id/preview`, достапен со најавена сесија. Користи една read-only трансакција за конзистентен преглед; не создава нова табела или миграција. При грешка/веќе затворена сметка печатењето е оневозможено до успешно освежување. Проверки: `node tests/api/verify-bill-preview.mjs` и `node --experimental-vm-modules tests/ui/verify-bill-preview-ui.mjs`.

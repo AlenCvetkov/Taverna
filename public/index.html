@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="mk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#F5C827" />
+    <title>Таверна · Угостителски систем</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/account-menu.css" />
+    <link rel="stylesheet" href="/styles/orders.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+    <link rel="stylesheet" href="/styles/features.css" />
+  </head>
+  <body>
+    <svg class="brand-symbols" width="0" height="0" aria-hidden="true">
+      <symbol id="cloche" viewBox="0 0 56 52">
+        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 39a21 21 0 0 1 42 0M2 40h52l-5 6H7zM25 14h6m-3 0v4"/>
+          <path d="M18 12c2-4-4-4-1-9m11 6c2-3-3-4 0-8m10 11c3-4-3-5 0-9" stroke-width="2.2"/>
+        </g>
+      </symbol>
+    </svg>
+    <div id="auth" class="auth-page"></div>
+    <div id="app" class="app hidden">
+      <aside class="side">
+        <div class="brand">
+          <i data-logo><svg viewBox="0 0 56 52" aria-hidden="true"><use href="#cloche"/></svg></i>
+          <span><span data-restaurant>Таверна</span><small>Угостителски систем</small></span>
+        </div>
+        <div class="label">Работен простор</div>
+        <nav class="nav" id="nav"></nav>
+        <div class="person">
+          <div class="avatar" id="avatar"></div>
+          <div><b id="staff"></b><small id="staffrole"></small></div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="top">
+          <span>Ресторан „<span data-restaurant>Таверна</span>“　/　<strong id="crumb">Преглед</strong></span>
+          <div class="topright"><button type="button" hidden id="fullscreen" title="Цел екран">⛶</button>
+            <span class="live">Системот е активен</span><span class="badge" id="mobile-role"></span>
+            <div class="account-menu-wrap">
+              <button
+                class="account-menu-button"
+                id="account-menu-button"
+                type="button"
+                aria-label="Account menu"
+                aria-expanded="false"
+                aria-controls="account-menu"
+              >
+                ⋮
+              </button>
+              <div class="account-menu" id="account-menu" role="menu" hidden>
+                <div class="account-summary">
+                  <strong id="account-menu-name"></strong><small id="account-menu-email"></small>
+                </div>
+                <button class="account-menu-item" id="menu-logout" type="button" role="menuitem">
+                  Log Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="content" id="content"></div>
+      </main>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div id="modalroot"></div>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
