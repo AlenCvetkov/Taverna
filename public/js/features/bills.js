@@ -6,7 +6,6 @@ export async function billDetailsPage(id) {
   const host = $('#content'),
     userId = state.user.id;
   const back = '<a href="/" class="bill-back" data-app-link>← Назад кон прегледот</a>';
-  $('#crumb').textContent = 'Детали за сметка';
   $('#nav')
     .querySelectorAll('[data-view]')
     .forEach((button) => button.classList.remove('active'));

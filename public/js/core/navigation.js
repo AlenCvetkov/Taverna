@@ -113,7 +113,6 @@ export function render() {
 }
 
 function renderPage() {
-  $('#crumb').textContent = state.view;
   selectNavigation($('#nav'), state.view);
   if (state.view === 'Маси и нарачки') {
     pages.floor();

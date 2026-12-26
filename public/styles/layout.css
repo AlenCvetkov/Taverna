@@ -729,7 +729,7 @@ button:disabled {
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0 32px;
   color: var(--muted);
   font-size: 12px;
@@ -738,19 +738,6 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-.live {
-  color: var(--brown);
-}
-.live:before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: var(--gold);
-  box-shadow: 0 0 0 3px var(--honey);
-  border-radius: 50%;
-  margin-right: 7px;
 }
 .content {
   max-width: 1400px;
@@ -1230,16 +1217,6 @@ button:disabled {
   .top {
     height: 57px;
     padding: 0 13px;
-  }
-  .top > span {
-    display: none;
-  }
-  .topright {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .live {
-    font-size: 11px;
   }
   .content {
     padding: 20px 12px calc(84px + env(safe-area-inset-bottom));

@@ -139,7 +139,6 @@ export async function enter(u, { animate = false } = {}) {
   $('#staff').textContent = u.name;
   $('#staffrole').textContent = `${roles[u.role]} · Најавен`;
   $('#avatar').textContent = u.name.slice(0, 2).toUpperCase();
-  $('#mobile-role').textContent = roles[u.role];
   $('#account-menu-name').textContent = u.name;
   $('#account-menu-email').textContent = u.email;
   nav();
