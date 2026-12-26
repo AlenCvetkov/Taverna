@@ -72,6 +72,8 @@ public final class Schema {
             }
             db.run("INSERT INTO schema_migrations(version) VALUES(?)", version);
           }
+          if (fresh && env.getProperty("taverna.demo", Boolean.class, false))
+            execute("demo-floor.sql");
           if (!applied(3) && db.scalar("SELECT COUNT(*) FROM Lice") == 0) seedAccounts();
           if (!db.rows("PRAGMA foreign_key_check").isEmpty())
             throw new IllegalStateException("Foreign key check failed");
