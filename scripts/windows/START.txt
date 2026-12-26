@@ -1,19 +1,23 @@
-Taverna за Windows x64
+Taverna POS | Windows x64 demo
 
-1. Распакувај ја целата ZIP архива со Extract All.
-2. Отвори Taverna Demo.cmd со двоен клик.
-3. Во прелистувачот внеси едно од имињата и лозинката од прозорецот кај Temporary password.
+Getting started
+1. Extract the entire ZIP folder using Extract All.
+2. Double-click Taverna Demo.cmd and keep the terminal window open.
+3. If the browser does not open, copy the localhost address from the terminal into your browser.
+4. Sign in with a username below and the temporary password shown in the terminal.
 
-kelner1 и kelner2 се келнери
-menadzer е менаџер
-direktor е директор
+Usernames
+kelner1 or kelner2    Waiter
+menadzer              Manager
+direktor              Director
 
-Пример за тестирање
-Најави се како kelner1 и отвори O1. Пребарај espresso, притисни Enter и заврши ја нарачката.
-Во приватен прозорец на прелистувачот отвори ја истата адреса и најави се како kelner2.
-Избери „Сите маси“ и отвори O1 за да ја видиш нарачката.
+Try a sample order
+The interface is in Macedonian. Sign in as kelner1, open table O1 and select
+Nova narachka (New order). Search for espresso, press Enter and save the order.
+To see the same order as another waiter, open the same address in a private
+browser window and sign in as kelner2. Choose Site masi (All tables) and open O1.
 
-Остави го прозорецот отворен додека тестираш. Ако прелистувачот не се отвори сам, отвори ја адресата од редот Open.
-Затвори го прозорецот на серверот за да го прекинеш тестирањето. Секое стартување отвора нова тест-база со нова привремена лозинка. Користи само измислени податоци.
+Close the terminal to stop the demo. Each launch creates a new local test
+database and a new temporary password. Use sample data only.
 
-Во runtime е вклучена Eclipse Temurin Java 21 за Windows x64. Лиценците се во runtime/legal.
+Eclipse Temurin Java 21 for Windows x64 is included. See runtime/legal for licenses.
