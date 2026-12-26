@@ -25,7 +25,7 @@ function section(tab,d,month){
 }
 
 export function team(tab=0,month=day().slice(0,7)){
-  return page('Маси, мени и организација на смените',async()=>({...await api('/api/team?month='+month),...await api('/api/venue')}),
+  return page(async()=>({...await api('/api/team?month='+month),...await api('/api/venue')}),
     d=>`<div class="work-tabs">${tabs.map((t,i)=>`<button data-switch="${i}" aria-pressed="${tab===i}">${t}</button>`).join('')}</div>`+section(tab,d,month),
     (host,d)=>{
       host.querySelectorAll('[data-switch]').forEach(b=>b.onclick=()=>team(+b.dataset.switch,month));

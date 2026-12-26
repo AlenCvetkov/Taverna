@@ -755,10 +755,6 @@ button:disabled {
   margin: 0;
   letter-spacing: -0.5px;
 }
-.heading p {
-  color: var(--muted);
-  margin: 7px 0 0;
-}
 .date {
   color: var(--muted);
   font-size: 12px;
@@ -1228,11 +1224,7 @@ button:disabled {
   .heading h1 {
     font-size: 21px;
   }
-  .heading p {
-    font-size: 12px;
-    line-height: 1.4;
-  }
-  .date {
+    .date {
     display: none;
   }
   .stats {

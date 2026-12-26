@@ -173,7 +173,7 @@ await run('attendancePage()');
 assert(node('#content').innerHTML.includes('Нема чекирања'));
 assert(node('#content').innerHTML.includes('Келнер &lt;test&gt;'));
 assert(node('#content').innerHTML.includes('•••• 0001'));
-assert(node('#content').innerHTML.includes('сè уште нема поврзан читач'));
+assert(!node('#content').innerHTML.includes('сè уште нема поврзан читач'));
 assert(node('#attendance-card-code').focused);
 node('#attendance-card-code').value = 'CARD0001';
 failScan = true;

@@ -19,7 +19,7 @@ function drawStock(d,tab){
     table(['Добавувач','Контакт'],d.suppliers.map(s=>[esc(s.name),esc(s.contact)])))+
     panel('Прием на серија',form('buy',material+pick('supplier','Добавувач',d.suppliers)+num('qty','Количина')+num('cost','Вкупно MKD','',0,100000000,.01)+input('expiry','Рок на траење','date','',`required min="${d.today}"`),'Прими')+
     table(['Серија','Датум','Состојка','Добавувач','Примено','Вредност'],d.batches.map(b=>['#'+b.id,b.created.slice(0,10),esc(b.name),esc(b.supplierName),b.qty+' '+unit[b.unit],money(b.cost)])));
-  if(tab===2)return panel('Потрошувачка по еден пијалак','<p>За секоја состојка внеси посебен ред. Повторен внес за истата комбинација ја заменува количината.</p>'+
+  if(tab===2)return panel('Потрошувачка по еден пијалак',''+
     form('recipe',pick('product','Пијалак',d.drinks)+material+num('qty','Количина'))+
     table(['Пијалак','Состојка','Количина',''],d.recipes.map(r=>[esc(r.drink),esc(r.name),r.qty+' '+unit[r.unit],form('remove',hidden('product',r.product)+hidden('stock',r.stock),'Отстрани')])));
   if(tab===3)return panel('Рокови по серија',table(['Серија','Состојка','Преостанато','Рок','Статус'],lots.map(b=>['#'+b.id,esc(b.name),b.remaining+' '+unit[b.unit],b.expiry,b.expiry<d.today?warn('Истечен'):b.expiry<=soon?warn('До 7 дена'):'Во ред'])))+
@@ -28,7 +28,7 @@ function drawStock(d,tab){
 }
 
 export function stock(tab=0){
-  return page('Безалкохолни пијалаци · прво се троши серијата со најблизок важечки рок',()=>api('/api/stock'),
+  return page(()=>api('/api/stock'),
     d=>`<div class="work-tabs">${tabs.map((t,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}">${t}</button>`).join('')}<button data-tab="${tab}">↻ Освежи</button></div>`+drawStock(d,tab),
     host=>{
       host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>stock(+b.dataset.tab));

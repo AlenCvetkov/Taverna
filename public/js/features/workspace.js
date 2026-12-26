@@ -18,19 +18,19 @@ export const table = (headers,rows) => rows.length?`<div class="work-scroll"><ta
 export const post = (path,data) => api(path,{method:'POST',body:JSON.stringify(data)});
 
 let request=0;
-export async function page(description,load,draw,bind){
+export async function page(load,draw,bind){
   const host=$('#content'), view=state.view, user=state.user, id=++request;
   const current=()=>id===request && state.user===user && state.view===view && !currentBillId();
-  host.innerHTML=heading(view,description)+skeleton('Се вчитува…');
+  host.innerHTML=heading(view)+skeleton('Се вчитува…');
   try{
     const data=await load();
     if(!current())return;
-    host.innerHTML=heading(view,description)+`<div class="work-area">${draw(data)}</div>`;
+    host.innerHTML=heading(view)+`<div class="work-area">${draw(data)}</div>`;
     bind($('.work-area'),data);
   }catch(e){
     if(!current())return;
     host.innerHTML=heading(view)+panel('Грешка',`<p role="alert">${esc(e.message)}</p><button class="secondary" id="retry-work">Обиди се повторно</button>`);
-    $('#retry-work').onclick=()=>page(description,load,draw,bind);
+    $('#retry-work').onclick=()=>page(load,draw,bind);
   }
 }
 

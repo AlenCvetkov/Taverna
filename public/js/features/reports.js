@@ -44,7 +44,7 @@ export async function priceComparisonPage() {
   const directorId = state.user.id,
     request = ++state.priceRequest,
     host = $('#content');
-  host.innerHTML = `${heading('Споредба на цени', 'Цени од пред 5 години и сега · само зачувани податоци.')}${skeleton('Се вчитуваат цените…', 'summary')}`;
+  host.innerHTML = `${heading('Споредба на цени')}${skeleton('Се вчитуваат цените…', 'summary')}`;
   try {
     const params = new URLSearchParams();
     if (state.priceFilters.date) params.set('date', state.priceFilters.date);
@@ -61,7 +61,7 @@ export async function priceComparisonPage() {
     if (!data.products.some((p) => p.id === state.priceSelectedId))
       state.priceSelectedId =
         data.products.find((p) => p.code === 501)?.id ?? data.products[0]?.id ?? null;
-    host.innerHTML = `${heading('Споредба на цени', 'Износите се во денари. Почетната споредба е со истиот датум пред 5 години.')}<form class="panel director-filter" id="price-comparison-form"><div class="field"><label>Спореди со датум</label><input type="date" name="date" value="${esc(data.referenceDate)}" max="${esc(data.today)}" required></div><div class="field"><label>Пребарај артикл</label><input type="search" name="q" value="${esc(state.priceFilters.q)}" maxlength="100" placeholder="Еспресо или espreso…"></div><button class="primary">Прикажи</button></form><p class="director-help">${data.knownCount} артикли со позната стара цена · ${data.missingCount} без податок. За старите нарачки се прикажува последната зачувана цена на избраниот датум.</p><section class="panel price-chart-panel"><div class="panelhead"><div><h2>X–Y споредба</h2><p>Две познати состојби; недостигот на стара цена не се прикажува како нула.</p></div></div><label class="chart-product-label">Артикл <select id="price-chart-product">${data.products.map((p) => `<option value="${p.id}" ${p.id === state.priceSelectedId ? 'selected' : ''}>${esc(p.name)} (${p.code})</option>`).join('')}</select></label><div id="price-chart-result"></div></section><section class="panel price-comparison-table"><div class="tabledata-wrap"><table class="tabledata"><thead><tr><th>Артикл</th><th>${esc(directorDay(data.referenceDate))}</th><th>Сега</th><th>Разлика</th><th>Промена %</th><th>Извор на старата цена</th></tr></thead><tbody>${
+    host.innerHTML = `${heading('Споредба на цени')}<form class="panel director-filter" id="price-comparison-form"><div class="field"><label>Спореди со датум</label><input type="date" name="date" value="${esc(data.referenceDate)}" max="${esc(data.today)}" required></div><div class="field"><label>Пребарај артикл</label><input type="search" name="q" value="${esc(state.priceFilters.q)}" maxlength="100" placeholder="Еспресо или espreso…"></div><button class="primary">Прикажи</button></form><p class="director-help">${data.knownCount} артикли со позната стара цена · ${data.missingCount} без податок. За старите нарачки се прикажува последната зачувана цена на избраниот датум.</p><section class="panel price-chart-panel"><div class="panelhead"><div><h2>X–Y споредба</h2></div></div><label class="chart-product-label">Артикл <select id="price-chart-product">${data.products.map((p) => `<option value="${p.id}" ${p.id === state.priceSelectedId ? 'selected' : ''}>${esc(p.name)} (${p.code})</option>`).join('')}</select></label><div id="price-chart-result"></div></section><section class="panel price-comparison-table"><div class="tabledata-wrap"><table class="tabledata"><thead><tr><th>Артикл</th><th>${esc(directorDay(data.referenceDate))}</th><th>Сега</th><th>Разлика</th><th>Промена %</th><th>Извор на старата цена</th></tr></thead><tbody>${
       data.products
         .map(
           (p) =>
@@ -130,7 +130,7 @@ export async function salesReportPage() {
   const directorId = state.user.id,
     request = ++state.salesRequest,
     host = $('#content');
-  host.innerHTML = `${heading('Продадени артикли', 'Количини и промет од наплатени сметки.')}${salesReportFilters()}<div id="sales-report-results">${skeleton('Се вчитува извештајот…', 'summary')}</div>`;
+  host.innerHTML = `${heading('Продадени артикли')}${salesReportFilters()}<div id="sales-report-results">${skeleton('Се вчитува извештајот…', 'summary')}</div>`;
   $('#sales-filter-form').onsubmit = (event) => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));

@@ -34,12 +34,12 @@ function heat(data){
   return table(['Ден',...hours],data.map((row,i)=>[days[i],...row.map((n,h)=>`<span class="heat" title="${days[i]} ${h}:00 · ${n}" style="--heat:${n/max}">${n||'·'}</span>`)]));
 }
 export function insights(v=dates(false)){
-  return page('Споредба на периоди · локално време во Скопје',()=>api('/api/insights?'+new URLSearchParams(v)),d=>{
+  return page(()=>api('/api/insights?'+new URLSearchParams(v)),d=>{
     const [names,...rows]=summary(d,v);
     return `<div class="work-tabs"><button id="daily">Денес / вчера</button><button id="monthly">Од почетокот на месецот / цел претходен месец</button></div>`+
       form('period',input('from','Прв од','date',v.from)+input('to','До','date',v.to)+input('previous','Втор од','date',v.previous)+input('until','До','date',v.until),'Спореди')+
       tools+panel('Споредба',table(names,rows))+
-      panel('Посетеност · '+v.from+' – '+v.to,'<p>Отворени сметки по ден и час, без откажаните. Потемна боја значи повеќе сметки.</p><div class="heatmap">'+heat(d.current.heat)+'</div>');
+      panel('Посетеност · '+v.from+' – '+v.to,'<div class="heatmap">'+heat(d.current.heat)+'</div>');
   },(host,d)=>{
     host.querySelector('#daily').onclick=()=>insights(dates(false));
     host.querySelector('#monthly').onclick=()=>insights(dates(true));
@@ -51,9 +51,9 @@ export function insights(v=dates(false)){
 const hoursOf=s=>Math.round(s/36)/100;
 const titles=['Вработен','План ч.','Работени ч.','Прекувр. ч.','Основна MKD','Доплата %','Бонус MKD','Пресметка MKD'];
 export function payroll(month=day().slice(0,7)){
-  return page('Месечна процена од планирани смени и завршени чекирања',()=>api('/api/insights/payroll?month='+month),d=>
+  return page(()=>api('/api/insights/payroll?month='+month),d=>
     form('month',input('month','Месец','month',month),'Прикажи')+tools+
-    panel('Пресметка · '+month,'<p>Саатница = основна плата / планирани часови. Над планот се додава внесениот процент на саатницата. Бонусот се додава еднаш. Износите се процена пред даноци и придонеси.</p>'+
+    panel('Пресметка · '+month,''+
       table(titles,d.people.map(p=>[esc(p.name),hoursOf(p.planned),hoursOf(p.actual),hoursOf(p.extra),p.salary==null?'Нема плата':money(p.salary),p.rate/100,p.bonus/100,p.total==null?'Недостига план или плата':money(p.total)])))+
     panel('Доплати за '+month,d.people.map(p=>form('bonus',hidden('person',p.id)+hidden('month',month)+`<strong>${esc(p.name)}</strong>`+num('rate','Доплата %',p.rate/100,0,1000,.01)+num('bonus','Бонус MKD',p.bonus/100,0,100000000,.01))).join('')),
     (host,d)=>{

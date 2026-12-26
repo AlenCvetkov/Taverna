@@ -34,7 +34,7 @@ export function fullscreen(){
 }
 
 export function venue(){
-  return page('Поставки на ресторанот',()=>api('/api/venue'),d=>
+  return page(()=>api('/api/venue'),d=>
     panel('Распоред на маси','<button class="primary" id="edit-venue">Уреди распоред</button>')+
     panel('Име и лого',form('image',input('name','Име','text',d.brand.name)+input('image','Лого до 1 MB','file','','accept="image/png,image/jpeg,image/webp,image/gif"')+'<label><input name="reset" type="checkbox"> Врати стандардно лого</label>')),
     host=>{

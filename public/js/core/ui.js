@@ -110,8 +110,8 @@ export function skeleton(label, layout = 'list') {
   </section>`;
 }
 
-export function heading(title, sub = '') {
-  return `<div class="heading"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="date">${esc(state.user?.name || '')}</div></div>`;
+export function heading(title) {
+  return `<div class="heading"><div><h1>${esc(title)}</h1></div><div class="date">${esc(state.user?.name || '')}</div></div>`;
 }
 
 export function toast(s) {
