@@ -1,3 +1,4 @@
+import { ask } from '../core/language.js';
 import { api } from '../core/api.js';
 import { esc,money,toast } from '../core/ui.js';
 import { day,local,input,num,pick,form,hidden,panel,table,post,page,tasks } from './workspace.js';
@@ -20,7 +21,7 @@ function section(tab,d,month){
   if(tab===3)return panel('Планирај смена',calendar+form('plan',pick('person','Вработен',people)+input('start','Почеток','datetime-local',date+'T08:00')+input('finish','Крај','datetime-local',date+'T16:00'),'Додај смена'))+
     panel('Календар · '+month,table(['Вработен','Од','До',''],d.plans.map(p=>[esc(p.name),local(p.start),local(p.finish),form('cancel',hidden('id',p.id),'Отстрани')])));
   return panel('Дневни забелешки',calendar+form('note',input('day','Датум','date',date)+input('note','Забелешка','text','','maxlength="800" required'),'Додај')+
-    table(['Датум','Менаџер','Забелешка'],d.notes.map(n=>[n.day,esc(n.name),esc(n.note)])));
+    table(['Датум','Менаџер','Забелешка'],d.notes.map(n=>[n.day,esc(n.name),`<span translate="no">${esc(n.note)}</span>`])));
 }
 
 export function team(tab=0,month=day().slice(0,7)){
@@ -35,7 +36,7 @@ export function team(tab=0,month=day().slice(0,7)){
       }
       tasks(host,async(action,v)=>{
         if(action==='month')return team(tab,v.month);
-        if(action==='cancel'&&!confirm('Да се отстрани смената од планот за пресметка на плата?'))return;
+        if(action==='cancel'&&!ask('Да се отстрани смената од планот за пресметка на плата?'))return;
         await post('/api/team/'+action,v);
         toast('Зачувано');
         if(host.isConnected)team(tab,(v.start||v.day||month).slice(0,7));

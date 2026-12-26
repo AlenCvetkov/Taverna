@@ -15,7 +15,7 @@ export function billPreviewMarkup(preview) {
           item,
         ) => `<tbody><tr><td>${esc(item.name)}</td><td>${item.quantity}</td><td>${money(item.unitMinor)}</td><td>${money(item.totalMinor)}</td></tr>
       ${item.addons.map((addon) => `<tr class="preview-detail"><td colspan="4">+ ${esc(addon.name)} · ${addon.quantity} × ${money(addon.unitMinor)} по артикл</td></tr>`).join('')}
-      ${item.note ? `<tr class="preview-detail"><td colspan="4">${esc(item.note)}</td></tr>` : ''}</tbody>`,
+      ${item.note ? `<tr class="preview-detail"><td colspan="4" translate="no">${esc(item.note)}</td></tr>` : ''}</tbody>`,
       )
       .join('')}
     </table>${preview.discountMinor ? `<p>Попуст −${money(preview.discountMinor)}</p>` : ''}<p class="bill-preview-total"><span>Вкупно</span><strong>${money(preview.totalMinor)}</strong></p>

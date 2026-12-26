@@ -1,3 +1,4 @@
+import { ask, translate } from '../core/language.js';
 import { api, loadProducts } from '../core/api.js';
 import { captureProduct, showTotal } from '../core/motion.js';
 import { refresh, reloadTableOrders, render } from '../core/navigation.js';
@@ -40,7 +41,7 @@ export async function openEditor() {
     return;
   }
   $('#modalroot').innerHTML =
-    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus">−</button><input id="addqty" type="number" min="1" value="1"><button id="qtyplus">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи нарачка</button><button class="primary" id="saveorder">Заврши нарачка</button></div></footer></section></div>`;
+    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus">−</button><input id="addqty" type="number" min="1" value="1"><button id="qtyplus">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи нарачка</button><button class="primary" id="saveorder">Заврши нарачка</button></div></footer></section></div>`;
   $('#closeeditor').onclick = closeEditor;
   $('#backdrop').onclick = (e) => {
     if (e.target.id === 'backdrop') closeEditor();
@@ -84,7 +85,7 @@ export function renderResults() {
   const host = $('#results');
   if (!host) return;
   const q = state.query.trim();
-  const found = state.products.filter((p) => !q || matchesProduct(p, q));
+  const found = state.products.filter((p) => !q || matchesProduct(p, q) || matchesProduct({ ...p, name: translate(p.name, 'en') }, q));
   state.searchResults = found;
   host.innerHTML = found.length
     ? found
@@ -250,7 +251,7 @@ function draftRow(l, i) {
       <button class="text-action" data-note="${i}">Забелешка</button>
       <button class="delete-line" data-delete="${i}">Избриши</button>
     </div>
-    ${l.note ? `<small class="line-note">${esc(l.note)}</small>` : ''}
+    ${l.note ? `<small class="line-note" translate="no">${esc(l.note)}</small>` : ''}
     ${l.addons.map((a,j) => `<div class="addon-line">+ ${a.quantity} × ${esc(a.name)} · ${money(a.unitMinor)}
       <button aria-label="Избриши додаток" data-addon-del="${i},${j}">×</button></div>`).join('')}
   </article>`;
@@ -332,7 +333,7 @@ export async function addonSearch(index) {
 }
 
 export function closeEditor() {
-  if (state.draft.length && !confirm('Отфрли ги незачуваните ставки?')) return;
+  if (state.draft.length && !ask('Отфрли ги незачуваните ставки?')) return;
   $('#modalroot').innerHTML = '';
   loadProducts().catch(() => {});
   refresh().then(render);

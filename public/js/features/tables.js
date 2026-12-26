@@ -45,7 +45,7 @@ function itemTable(orders) {
         <b>${esc(item.name)}</b>
         <small class="item-waiter">${esc(item.waiter || order.waiter)} · #${order.id}</small>
         ${item.addons.map(a => `<small>+ ${a.quantity} × ${esc(a.name)} · ${money(a.unitMinor)}</small>`).join('')}
-        ${item.note ? `<small>${esc(item.note)}</small>` : ''}
+        ${item.note ? `<small translate="no">${esc(item.note)}</small>` : ''}
         ${item.voided ? '<small>Сторнирано</small>' : ''}
       </td>
       <td>${item.quantity}</td>
@@ -143,7 +143,7 @@ export async function loadTableOrders() {
     host.innerHTML = orders
       .map(
         (o) =>
-          `<article class="saved-order"><header>Нарачка #${o.id}${o.createdAt ? ' · ' + new Date(o.createdAt + 'Z').toLocaleString('mk-MK') : ''}</header>${o.items.map((i) => `<div class="saved-line ${i.voided ? 'voided-line' : ''}">${productThumb(i)}<span>${i.quantity} × <span class="article-code">${i.code}</span> ${esc(i.name)}${i.note ? ' · ' + esc(i.note) : ''}<small class="item-waiter">Додал: ${esc(i.waiter || o.waiter)}</small>${i.addons.map((a) => `<small>+ ${a.quantity} × ${esc(a.name)}</small>`).join('')}${i.voided ? `<small class="voided-label">Сторнирано · ${esc(i.voidReason)} · ${esc(i.voidedBy)}</small>` : ''}</span><div class="saved-line-actions"><b>${money(i.voided ? 0 : (i.unitMinor + i.addons.reduce((s, a) => s + a.unitMinor * a.quantity, 0)) * i.quantity)}</b>${state.user.role === 'manager' && !i.voided ? `<button type="button" class="void-line-button" data-void-item="${i.id}">Сторнирај</button>` : ''}</div></div>`).join('')}<footer>Вкупно <b>${money(o.totalMinor)}</b></footer></article>`,
+          `<article class="saved-order"><header>Нарачка #${o.id}${o.createdAt ? ' · ' + new Date(o.createdAt + 'Z').toLocaleString('mk-MK') : ''}</header>${o.items.map((i) => `<div class="saved-line ${i.voided ? 'voided-line' : ''}">${productThumb(i)}<span>${i.quantity} × <span class="article-code">${i.code}</span> ${esc(i.name)}${i.note ? ' · <span translate="no">' + esc(i.note) + '</span>' : ''}<small class="item-waiter">Додал: ${esc(i.waiter || o.waiter)}</small>${i.addons.map((a) => `<small>+ ${a.quantity} × ${esc(a.name)}</small>`).join('')}${i.voided ? `<small class="voided-label">Сторнирано · ${esc(i.voidReason)} · ${esc(i.voidedBy)}</small>` : ''}</span><div class="saved-line-actions"><b>${money(i.voided ? 0 : (i.unitMinor + i.addons.reduce((s, a) => s + a.unitMinor * a.quantity, 0)) * i.quantity)}</b>${state.user.role === 'manager' && !i.voided ? `<button type="button" class="void-line-button" data-void-item="${i.id}">Сторнирај</button>` : ''}</div></div>`).join('')}<footer>Вкупно <b>${money(o.totalMinor)}</b></footer></article>`,
       )
       .join('');
     host.querySelectorAll('[data-void-item]').forEach(

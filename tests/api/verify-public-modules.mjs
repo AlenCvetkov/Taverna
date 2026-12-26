@@ -62,7 +62,8 @@ try {
   await checkModule(new URL(entry, base).href);
   assert(loaded.size >= 16, 'The full frontend module graph must load');
   const styles = [...html.matchAll(/<link rel="stylesheet" href="(\/styles\/[^"?]+)"/g)];
-  assert.equal(styles.length, 4);
+  assert.equal(styles.length, 5);
+  assert(styles.some(([, path]) => path === '/styles/language.css'));
   for (const [, path] of styles) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);
@@ -101,7 +102,7 @@ try {
   }
   assert.equal((await fetch(base + entry, { method: 'POST' })).status, 405);
   console.log(
-    `PASS public modules: ${loaded.size} browser modules, four stylesheets, bill deep links, login photo, SVGs, MIME types and private-file isolation.`,
+    `PASS public modules: ${loaded.size} browser modules, ${styles.length} stylesheets, bill deep links, login photo, SVGs, MIME types and private-file isolation.`,
   );
 } finally {
   if (child.exitCode === null) {

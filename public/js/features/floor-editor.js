@@ -1,3 +1,4 @@
+import { ask, notifyUser } from '../core/language.js';
 import { state } from '../state.js';
 import { api } from '../core/api.js';
 import { refresh,render } from '../core/navigation.js';
@@ -21,7 +22,7 @@ export async function openFloor(){
   try{await refresh();}catch(e){toast(e.message);return;}
   if(user!==state.user||document.querySelector('#floor-editor'))return;
   if(!state.plan || !Array.isArray(state.plan.rooms) || !Array.isArray(state.plan.marks)){
-    window.alert('Серверот не го испрати распоредот. Рестартирај ја TavernaApplication во IntelliJ, освежи ја страницата и најави се повторно.');
+    notifyUser('Серверот не го испрати распоредот. Рестартирај ја TavernaApplication во IntelliJ, освежи ја страницата и најави се повторно.');
     return;
   }
   const {version,rooms,marks}=state.plan;
@@ -164,7 +165,7 @@ export async function openFloor(){
     window.removeEventListener('beforeunload',leave);
     dialog.close();dialog.remove();
   }
-  function cancel(){if(!busy&&(!dirty()||confirm('Да се отфрлат незачуваните измени?')))close();}
+  function cancel(){if(!busy&&(!dirty()||ask('Да се отфрлат незачуваните измени?')))close();}
   dialog.oncancel=e=>{e.preventDefault();cancel();};
   async function save(){
     if(busy)return;
@@ -217,7 +218,7 @@ export async function openFloor(){
         draft.rooms.find(r=>r!==source);
       if(!destination||destination===source)return message('Избери каде да се преместат масите.');
       const move=moving.length?' Масите ќе се преместат во „'+destination.name+'“.':'';
-      if(!confirm('Да се избрише „'+source.name+'“ со сите ознаки?'+move+' Промената ќе важи по зачувување.'))return;
+      if(!ask('Да се избрише „'+source.name+'“ со сите ознаки?'+move+' Промената ќе важи по зачувување.'))return;
       checkpoint();
       if(last){draft.rooms.push(destination);next--;}
       const placed=draft.tables.filter(t=>t.room===destination.id);

@@ -1,3 +1,4 @@
+import { ask } from '../core/language.js';
 import { api } from '../core/api.js';
 import { refresh, render } from '../core/navigation.js';
 import {
@@ -209,7 +210,7 @@ export async function shiftPage(savedId = state.shiftSavedId) {
       button.onclick = async () => {
         if (button.disabled) return;
         if (
-          !confirm(
+          !ask(
             `Затвори смена за избраниот период? Наплатено: ${money(report.totals.totalMinor)}. Отворени маси што остануваат: ${report.openTables.length}.`,
           )
         )

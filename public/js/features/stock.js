@@ -1,3 +1,4 @@
+import { ask } from '../core/language.js';
 import { api } from '../core/api.js';
 import { esc,money,toast } from '../core/ui.js';
 import { day,input,num,pick,form,hidden,panel,table,post,page,tasks } from './workspace.js';
@@ -32,7 +33,7 @@ export function stock(tab=0){
     host=>{
       host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>stock(+b.dataset.tab));
       tasks(host,async(action,v)=>{
-        if(['waste','remove'].includes(action)&&!confirm('Потврди ја промената.'))return;
+        if(['waste','remove'].includes(action)&&!ask('Потврди ја промената.'))return;
         await post('/api/stock/'+action,v);
         toast('Зачувано');
         if(host.isConnected)stock(tab);

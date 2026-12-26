@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="mk">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/styles/orders.css" />
     <link rel="stylesheet" href="/styles/layout.css" />
     <link rel="stylesheet" href="/styles/features.css" />
+    <link rel="stylesheet" href="/styles/language.css" />
   </head>
   <body>
     <svg class="brand-symbols" width="0" height="0" aria-hidden="true">
@@ -25,6 +26,7 @@
         </g>
       </symbol>
     </svg>
+    <div class="language-switch login-language" translate="no" role="group" aria-label="English / Македонски"></div>
     <div id="auth" class="auth-page"></div>
     <div id="app" class="app hidden">
       <aside class="side">
@@ -36,7 +38,7 @@
         <nav class="nav" id="nav"></nav>
         <div class="person">
           <div class="avatar" id="avatar"></div>
-          <div><b id="staff"></b><small id="staffrole"></small></div>
+          <div><b id="staff" translate="no"></b><small id="staffrole"></small></div>
         </div>
       </aside>
       <main class="main">
@@ -44,6 +46,7 @@
           <span>Ресторан „<span data-restaurant>Таверна</span>“　/　<strong id="crumb">Преглед</strong></span>
           <div class="topright"><button type="button" hidden id="fullscreen" title="Цел екран">⛶</button>
             <span class="live">Системот е активен</span><span class="badge" id="mobile-role"></span>
+            <div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div>
             <div class="account-menu-wrap">
               <button
                 class="account-menu-button"
@@ -57,10 +60,10 @@
               </button>
               <div class="account-menu" id="account-menu" role="menu" hidden>
                 <div class="account-summary">
-                  <strong id="account-menu-name"></strong><small id="account-menu-email"></small>
+                  <strong id="account-menu-name" translate="no"></strong><small id="account-menu-email"></small>
                 </div>
                 <button class="account-menu-item" id="menu-logout" type="button" role="menuitem">
-                  Log Out
+                  Одјави се
                 </button>
               </div>
             </div>

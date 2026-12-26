@@ -1,3 +1,4 @@
+import { requestText } from '../core/language.js';
 import { api, loadProducts } from '../core/api.js';
 import { $, $$, currentBillId, esc, heading, money, productThumb, toast, skeleton } from '../core/ui.js';
 import { state } from '../state.js';
@@ -41,9 +42,9 @@ export async function catalog() {
     (b) =>
       (b.onclick = async () => {
         const p = state.products.find((x) => x.id === +b.dataset.edit),
-          name = prompt('Име на артиклот', p.name);
+          name = requestText('Име на артиклот', p.name);
         if (name === null) return;
-        const price = prompt('Цена во денари', p.priceMinor / 100);
+        const price = requestText('Цена во денари', p.priceMinor / 100);
         if (price === null) return;
         try {
           await api(`/api/products/${p.id}`, {

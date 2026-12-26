@@ -1,0 +1,37 @@
+.language-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #ead6bb;
+  background: #fffaf3;
+  border-radius: 14px;
+}
+.language-switch button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 43px;
+  height: 36px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.language-switch button:hover { background: #ffedb4; }
+.language-switch button[aria-pressed=true] { background: #f5c827; }
+.language-switch button:focus-visible { outline: 2px solid #9e530b; }
+.language-switch svg { width: 25px; border-radius: 3px; box-shadow: 0 1px 3px #40230833; }
+.login-language {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 10;
+  box-shadow: 0 3px 14px #502c0b14;
+}
+body:has(#auth.hidden) .login-language { display: none; }
+@media (max-width: 1080px) { .topright .live { display: none; } }
+@media (max-width: 540px) { .topright { gap: 6px; } }
+.order-editor .language-switch { align-self: center; margin: 0 8px 0 auto; }
+.order-editor header > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media print { .language-switch { display: none; } }

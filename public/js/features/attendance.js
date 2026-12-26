@@ -1,3 +1,4 @@
+import { ask } from '../core/language.js';
 import { api } from '../core/api.js';
 import {
   $,
@@ -117,7 +118,7 @@ export async function attendancePage() {
     $$('[data-revoke-card]').forEach(
       (button) =>
         (button.onclick = async () => {
-          if (!confirm('Деактивирај ја картичката?')) return;
+          if (!ask('Деактивирај ја картичката?')) return;
           button.disabled = true;
           try {
             await api(`/api/attendance/cards/${button.dataset.revokeCard}`, {
