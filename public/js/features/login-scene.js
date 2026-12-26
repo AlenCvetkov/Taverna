@@ -20,7 +20,7 @@ export function loginScene() {
       </div>
       <div class="brand-lockup">
         <i data-logo><svg viewBox="0 0 56 52" aria-hidden="true"><use href="#cloche"/></svg></i>
-        <span><span data-restaurant>Таверна</span><small>Угостителски систем</small></span>
+        <span><span data-restaurant>Таверна</span></span>
       </div>
       <div class="scene-hint" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M5 9l-3 3 3 3m14-6 3 3-3 3M9 5l3-3 3 3m-6 14 3 3 3-3"/></svg>
