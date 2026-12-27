@@ -19,7 +19,7 @@ Try a sample order
 The interface opens in English. Use the flags at the top right to switch
 between English and Macedonian. The browser remembers your choice.
 Sign in as kelner1, open table O1 and select New order. Search for espresso,
-press Enter and select Submit order.
+tap Add, then tap Enter at the bottom to save the order.
 To see the same order as another waiter, open the same address in a private
 browser window and sign in as kelner2. Choose All tables and open O1.
 

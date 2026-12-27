@@ -41,12 +41,23 @@ export async function openEditor() {
     return;
   }
   $('#modalroot').innerHTML =
-    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus">−</button><input id="addqty" type="number" min="1" value="1"><button id="qtyplus">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи нарачка</button><button class="primary" id="saveorder">Заврши нарачка</button></div></footer></section></div>`;
+    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus">−</button><input id="addqty" type="number" min="1" value="1"><button id="qtyplus">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи</button><button class="primary" id="saveorder">Внеси</button></div></footer></section></div>`;
   $('#closeeditor').onclick = closeEditor;
   $('#backdrop').onclick = (e) => {
     if (e.target.id === 'backdrop') closeEditor();
   };
   $('#cancelorder').onclick = closeEditor;
+  // Keep an already open keyboard in place without opening it for tap-only orders.
+  const keepSearch = (event) => {
+    if (document.activeElement === $('#search') &&
+        event.target.closest('[data-add], #qtyminus, #qtyplus, [data-lminus], [data-lplus]'))
+      event.preventDefault();
+  };
+  $('#backdrop').onpointerdown = keepSearch;
+  $('#backdrop').onmousedown = keepSearch;
+  $('#results').onclick = (event) => {
+    if (!event.target.closest('[data-result]')) $('#search').blur();
+  };
   $('#search').oninput = () => {
     state.query = $('#search').value;
     state.activeResult = 0;
@@ -119,14 +130,13 @@ export function renderResults() {
     (b) =>
       (b.onclick = (e) => {
         e.stopPropagation();
-        // Tapping Add should dismiss the keyboard. Enter keeps focus in search.
-        $('#search').blur();
-        addProduct(found[+b.dataset.add], b.closest('.result').querySelector('.product-thumb'));
+        const source = b.closest('.result').querySelector('.product-thumb');
+        addProduct(found[+b.dataset.add], source, { keepResults: true });
       }),
   );
 }
 
-export function addProduct(p, source = $('.result.active .product-thumb')) {
+export function addProduct(p, source = $('.result.active .product-thumb'), { keepResults = false } = {}) {
   if (!p) return;
   const fly = captureProduct(source);
   const line = {
@@ -156,9 +166,11 @@ export function addProduct(p, source = $('.result.active .product-thumb')) {
       row = state.draft.push(line) - 1;
     }
   }
-  state.query = '';
-  state.activeResult = 0;
-  $('#search').value = '';
+  if (!keepResults || wasAddon) {
+    state.query = '';
+    state.activeResult = 0;
+    $('#search').value = '';
+  }
   setQty(1);
   renderDraft();
   const editor = $('#search');
@@ -177,7 +189,7 @@ export function addProduct(p, source = $('.result.active .product-thumb')) {
       land();
     }).catch((error) => toast(error.message));
   } else {
-    renderResults();
+    if (!keepResults) renderResults();
     land();
   }
 }

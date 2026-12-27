@@ -189,9 +189,9 @@
 .line-tools button:not(.text-action):not(.delete-line) {
   width: 34px;
   height: 36px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 7px;
-  background: #fff;
+  background: transparent;
   color: var(--brown);
   font-size: 18px;
 }
@@ -200,7 +200,9 @@
   width: 48px;
   height: 36px;
   text-align: center;
-  border: 1px solid var(--line);
+  background: transparent;
+  font-weight: 700;
+  border: 0;
   border-radius: 7px;
 }
 .results {
@@ -343,8 +345,19 @@
   margin-left: 8px;
 }
 .editor-footer > div {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  width: min(52%, 240px);
+  flex-shrink: 0;
+}
+.editor-footer button {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
 }
 .secondary {
   width: auto;
@@ -418,13 +431,6 @@
     padding: 11px;
     gap: 8px;
   }
-  .editor-footer > div {
-    flex-direction: column-reverse;
-  }
-  .editor-footer button {
-    padding: 10px;
-    font-size: 11px;
-  }
   .floor-table {
     touch-action: manipulation;
   }
@@ -467,8 +473,8 @@
     #backdrop .draft-lines { min-height: 0; max-height: 16cqh; }
     #backdrop .draft-lines:has(> .empty) { display: none; }
     #backdrop .editor-footer { padding: 5px 8px; gap: 4px; position: static; }
-    #backdrop .editor-footer > div { flex-direction: row; gap: 4px; }
-    #backdrop .editor-footer button { width: auto; padding: 5px 7px; min-height: 38px; }
+    #backdrop .editor-footer > div { gap: 4px; }
+    #backdrop .editor-footer button { height: 38px; font-size: 13px; }
     #backdrop .editor-footer b { font-size: 11px; }
     #backdrop #drafttotal { display: block; margin: 0; font-size: 14px; white-space: nowrap; }
   }
