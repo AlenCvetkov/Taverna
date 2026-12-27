@@ -195,15 +195,14 @@
   color: var(--brown);
   font-size: 18px;
 }
-.qty-control input,
-.line-tools input {
-  width: 48px;
-  height: 36px;
+.qty-control output,
+.line-tools output {
+  width: 36px;
   text-align: center;
-  background: transparent;
+  font-size: 16px;
   font-weight: 700;
-  border: 0;
-  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
 .results {
   max-height: 42dvh;
@@ -300,8 +299,6 @@
 .draft-line small, .addon-line { color: var(--muted); }
 .draft-line strong { text-align: right; min-width: 66px; }
 .line-tools button:not(.text-action):not(.delete-line) { width: 32px; height: 32px; }
-.line-tools input { width: 36px; height: 32px; padding: 0; appearance: textfield; }
-.line-tools input::-webkit-inner-spin-button { appearance: none; }
 .line-options, .addon-line, .line-note { grid-column: 1/-1; overflow-wrap: anywhere; }
 .line-options { display: flex; gap: 12px; }
 .text-action, .delete-line, .addon-line button {
@@ -428,7 +425,7 @@
     padding: 2px 12px;
   }
   .editor-footer {
-    padding: 11px;
+    padding: 20px 11px 11px;
     gap: 8px;
   }
   .floor-table {
@@ -465,14 +462,13 @@
     #backdrop .search-area { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
     #backdrop #search { flex: 1 1 0; height: 40px; padding: 6px 8px; }
     #backdrop .qty-control { gap: 2px; }
-    #backdrop #addqty { width: 36px; padding: 0; }
     #backdrop .results { flex: 1 1 auto; min-height: 96px; max-height: none; padding: 0 8px; }
     #backdrop .result { padding: 3px 5px; gap: 6px; margin-bottom: 3px; }
     #backdrop .result .product-thumb { width: 32px; height: 32px; flex-basis: 32px; }
     #backdrop .tiny-add { min-height: 36px; }
     #backdrop .draft-lines { min-height: 0; max-height: 16cqh; }
     #backdrop .draft-lines:has(> .empty) { display: none; }
-    #backdrop .editor-footer { padding: 5px 8px; gap: 4px; position: static; }
+    #backdrop .editor-footer { padding: 18px 8px 5px; gap: 4px; position: static; }
     #backdrop .editor-footer > div { gap: 4px; }
     #backdrop .editor-footer button { height: 38px; font-size: 13px; }
     #backdrop .editor-footer b { font-size: 11px; }

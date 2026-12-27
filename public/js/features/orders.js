@@ -41,7 +41,7 @@ export async function openEditor() {
     return;
   }
   $('#modalroot').innerHTML =
-    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus">−</button><input id="addqty" type="number" min="1" value="1"><button id="qtyplus">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи</button><button class="primary" id="saveorder">Внеси</button></div></footer></section></div>`;
+    `<div class="modal-backdrop" id="backdrop"><section class="order-editor"><header><div><small>НОВА НАРАЧКА</small><h2>Маса ${t.label}</h2><p>Келнер: ${esc(state.user.name)}</p></div><div class="language-switch" translate="no" role="group" aria-label="English / Македонски"></div><button class="close" id="closeeditor">×</button></header><div class="search-area"><input id="search" placeholder="Пребарај по име или шифра…" autocomplete="off"><div class="qty-control"><button id="qtyminus" aria-label="Намали">−</button><output id="addqty" aria-label="Количина">1</output><button id="qtyplus" aria-label="Зголеми">+</button></div></div><div id="results" class="results"></div><div class="draft-lines" id="draftlines"></div><footer class="editor-footer"><b>Вкупно <span id="drafttotal">0 ден</span></b><div><button class="secondary" id="cancelorder">Откажи</button><button class="primary" id="saveorder">Внеси</button></div></footer></section></div>`;
   $('#closeeditor').onclick = closeEditor;
   $('#backdrop').onclick = (e) => {
     if (e.target.id === 'backdrop') closeEditor();
@@ -50,7 +50,7 @@ export async function openEditor() {
   // Keep an already open keyboard in place without opening it for tap-only orders.
   const keepSearch = (event) => {
     if (document.activeElement === $('#search') &&
-        event.target.closest('[data-add], #qtyminus, #qtyplus, [data-lminus], [data-lplus]'))
+        event.target.closest('[data-add], .qty-control, .line-tools'))
       event.preventDefault();
   };
   $('#backdrop').onpointerdown = keepSearch;
@@ -80,7 +80,6 @@ export async function openEditor() {
   };
   $('#qtyminus').onclick = () => setQty(state.qty - 1);
   $('#qtyplus').onclick = () => setQty(state.qty + 1);
-  $('#addqty').onchange = () => setQty(+$('#addqty').value);
   $('#saveorder').onclick = saveOrder;
   renderResults();
   renderDraft();
@@ -89,7 +88,7 @@ export async function openEditor() {
 
 export function setQty(n) {
   state.qty = Math.max(1, Number.isInteger(n) ? n : 1);
-  $('#addqty').value = state.qty;
+  $('#addqty').textContent = String(state.qty);
 }
 
 export function renderResults() {
@@ -265,7 +264,7 @@ function draftRow(l, i) {
     </div>
     <div class="line-tools">
       <button data-lminus="${i}" aria-label="Намали">−</button>
-      <input data-lqty="${i}" aria-label="Количина" type="number" min="1" max="999" value="${l.quantity}">
+      <output data-lqty="${i}" aria-label="Количина">${l.quantity}</output>
       <button data-lplus="${i}" aria-label="Зголеми">+</button>
     </div>
     <strong>${money(lineTotal(l))}</strong>
@@ -292,13 +291,6 @@ export function renderDraft() {
   host
     .querySelectorAll('[data-lplus]')
     .forEach((b) => (b.onclick = () => changeLine(+b.dataset.lplus, 1)));
-  host.querySelectorAll('[data-lqty]').forEach(
-    (i) =>
-      (i.onchange = () => {
-        state.draft[+i.dataset.lqty].quantity = Math.min(999, Math.max(1, parseInt(i.value) || 1));
-        renderDraft();
-      }),
-  );
   host
     .querySelectorAll('[data-note]')
     .forEach((b) => (b.onclick = () => editNote(state.draft[+b.dataset.note])));
@@ -342,7 +334,7 @@ export async function addonSearch(index) {
   state.addonTarget = index;
   state.activeResult = 0;
   state.query = '';
-  state.qty = 1;
+  setQty(1);
   await loadProducts('addon');
   $('#search').value = '';
   $('#search').placeholder = 'Пребарај додатоци по име или шифра…';
