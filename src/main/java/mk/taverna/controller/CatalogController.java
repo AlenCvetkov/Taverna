@@ -20,8 +20,9 @@ public class CatalogController {
 
   @GetMapping
   public ProductsResponse list(
-      @RequestParam(defaultValue = "") String kind, @RequestParam(defaultValue = "") String q) {
-    return service.list(kind, q);
+      @RequestParam(defaultValue = "") String kind, @RequestParam(defaultValue = "") String q,
+      @RequestParam(defaultValue = "false") boolean includeUnavailable) {
+    return service.list(kind, q, includeUnavailable);
   }
 
   @PostMapping

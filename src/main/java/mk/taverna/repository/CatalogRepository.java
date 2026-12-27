@@ -12,11 +12,12 @@ public class CatalogRepository {
     this.db = db;
   }
 
-  public List<Row> availableProducts() {
+  public List<Row> catalogProducts() {
     return db.rows(
         """
         SELECT ArticleID AS id,Sifra AS code,Ime AS name,Kategorija AS category,Cena AS priceMinor,
-        Slika IS NOT NULL AS hasPhoto,SlikaVerzija AS photoVersion FROM Article WHERE Aktiven=1 AND NOT EXISTS(SELECT 1 FROM Nedostapno WHERE product=ArticleID) ORDER BY Sifra
+        Aktiven AS active, NOT EXISTS(SELECT 1 FROM Nedostapno WHERE product=ArticleID) AS inStock,
+        Slika IS NOT NULL AS hasPhoto,SlikaVerzija AS photoVersion FROM Article ORDER BY Sifra
         """);
   }
 

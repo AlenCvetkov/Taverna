@@ -72,6 +72,7 @@ export const english = {
   "Датум": "Date",
   "Две познати состојби": "Two known values",
   "Движења": "Movements",
+  "Активирај": "Activate",
   "Деактивирај": "Deactivate",
   "Деактивирај ја картичката": "Deactivate card",
   "Ден": "Day",

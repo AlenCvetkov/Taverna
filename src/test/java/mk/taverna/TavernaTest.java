@@ -22,6 +22,7 @@ import mk.taverna.exception.Problem;
 import mk.taverna.model.Row;
 import mk.taverna.repository.AttendanceRepository;
 import mk.taverna.repository.BillsRepository;
+import mk.taverna.repository.CatalogRepository;
 import mk.taverna.repository.Db;
 import mk.taverna.repository.FloorRepository;
 import mk.taverna.repository.InsightsRepository;
@@ -34,6 +35,7 @@ import mk.taverna.repository.StockRepository;
 import mk.taverna.repository.VenueRepository;
 import mk.taverna.service.AttendanceService;
 import mk.taverna.service.BillsService;
+import mk.taverna.service.CatalogService;
 import mk.taverna.service.FloorService;
 import mk.taverna.service.InsightsService;
 import mk.taverna.service.ManagementService;
@@ -65,6 +67,26 @@ class TavernaTest {
     env.getPropertySources().addFirst(new MapPropertySource("test", settings));
     db = new Db(new DatabaseConfig().dataSource(env));
     new Schema(db, env).initialize();
+  }
+
+  @Test
+  void inactiveProductsStayVisibleToStaffButCannotBeOrdered() {
+    var repository = new CatalogRepository(db);
+    var catalog = new CatalogService(repository, new Updates());
+    var orders = new OrderRepository(db);
+    for (String kind : List.of("kitchen", "addon")) {
+      Row product = catalog.list(kind, "", false).products().get(0);
+      long id = product.number("id");
+      String code = product.get("code").toString();
+      repository.setActive(0, id);
+      assertTrue(catalog.list(kind, code, false).products().isEmpty());
+      Row inactive = catalog.list(kind, code, true).products().get(0);
+      assertEquals(false, inactive.get("active"));
+      assertEquals(false, inactive.get("available"));
+      assertNull(orders.product(kind.equals("addon"), id));
+      repository.setActive(1, id);
+      assertEquals(id, catalog.list(kind, code, false).products().get(0).number("id"));
+    }
   }
 
   @Test

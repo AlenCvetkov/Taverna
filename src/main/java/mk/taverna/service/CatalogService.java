@@ -26,9 +26,11 @@ public class CatalogService {
     this.updates = updates;
   }
 
-  public ProductsResponse list(String kind, String q) {
+  public ProductsResponse list(String kind, String q, boolean includeUnavailable) {
     String query = Products.key(q);
-    var rows = repository.availableProducts();
+    var rows = repository.catalogProducts();
+    rows.forEach(row -> row.put("available", row.flag("active") && row.flag("inStock")));
+    if (!includeUnavailable) rows.removeIf(row -> !Boolean.TRUE.equals(row.get("available")));
     rows.removeIf(
         r ->
             !(kind.equals("all")
@@ -36,7 +38,11 @@ public class CatalogService {
                         ? !r.get("category").equals("addon")
                         : kind.equals(r.get("category"))))
                 || !Products.matches(r, query));
-    rows.forEach(Products::decorate);
+    rows.forEach(row -> {
+      row.remove("inStock");
+      row.put("hasCustomImage", row.flag("hasPhoto"));
+      Products.decorate(row);
+    });
     return new ProductsResponse(rows);
   }
 

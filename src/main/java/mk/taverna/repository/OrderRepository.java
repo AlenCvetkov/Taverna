@@ -72,11 +72,9 @@ public class OrderRepository {
 
   public Row product(boolean addon, long id) {
     return db.row(
-        addon
-            ? "SELECT * FROM Article WHERE ArticleID=? AND Aktiven=1 AND Kategorija='addon'"
-            : "SELECT * FROM Article WHERE ArticleID=? AND Aktiven=1 AND Kategorija"
-                  + " IN('kitchen','bar') AND NOT EXISTS(SELECT 1 FROM Nedostapno WHERE"
-                  + " product=ArticleID)",
+        "SELECT * FROM Article WHERE ArticleID=? AND Aktiven=1"
+            + " AND NOT EXISTS(SELECT 1 FROM Nedostapno WHERE product=ArticleID)"
+            + (addon ? " AND Kategorija='addon'" : " AND Kategorija IN('kitchen','bar')"),
         id);
   }
 

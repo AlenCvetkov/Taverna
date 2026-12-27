@@ -18,6 +18,7 @@ function update(table, bill) {
 }
 function snapshot(line) {
   const product = products.find(p => p.id === line.productId);
+  if (!product?.active) throw Error('Недостапно');
   const addons = (line.addons || []).map(snapshot);
   return {...line, id:next(), name:product.name, code:product.code, unitMinor:product.priceMinor,
     waiter:state.user.name, addons, totalMinor:(product.priceMinor+sum(addons))*line.quantity};
@@ -75,12 +76,12 @@ export async function api(path,opts={}) {
       return {};
     }
     const kind=q.get('kind');
-    return {products:products.filter(p=>p.active && (kind==='all'||(kind==='addon')===(p.category==='addon')))};
+    return {products:products.filter(p=>(p.active || q.get('includeUnavailable')==='true') && (kind==='all'||(kind==='addon')===(p.category==='addon')))};
   }
   if(route==='orders'){
     const bill=active || {id:next(),tableLabel:table.label,openedAt:now(),orders:[],durationSeconds:0,historyComplete:true};
-    if (!active) bills.unshift(bill);
     const items=data.items.map(snapshot);
+    if (!active) bills.unshift(bill);
     bill.orders.push({id:next(),createdAt:now(),waiter:state.user.name,items,totalMinor:sum(items)});
     update(table,bill);
     return {};
@@ -121,5 +122,5 @@ export async function api(path,opts={}) {
   throw Error('Available in the Windows demo');
 }
 export async function loadProducts(kind) {
-  state.products=(await api('/api/products?kind='+(kind||''))).products;
+  state.products=(await api('/api/products?includeUnavailable=true&kind='+(kind||''))).products;
 }

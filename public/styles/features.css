@@ -1,5 +1,13 @@
 @import url("floor.css");
 @import url("workspace.css");
+.tabledata tr.unavailable-product td, #results .result.unavailable-product {
+  background: #f2f2f2;
+  color: #606060;
+  filter: grayscale(1);
+}
+#results .result.unavailable-product { cursor: default; border-color: #ddd; }
+#results .unavailable-product .tiny-add { background: #e0e0e0; color: #555; cursor: default; }
+.tabledata .unavailable-product [data-toggle-product] { font-weight: 700; }
 .table-scope {
   display: flex;
   gap: 8px;
@@ -49,7 +57,7 @@
 }
 @media (max-width: 720px) {
   .table-scope {
-    padding: 14px 12px 0;
+    padding: 14px 12px 14px;
   }
   .table-scope button {
     flex: 1;

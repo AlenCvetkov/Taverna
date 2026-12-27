@@ -23,5 +23,5 @@ export async function api(path, opts = {}) {
 }
 
 export async function loadProducts(kind) {
-  state.products = (await api('/api/products' + (kind ? '?kind=' + kind : ''))).products;
+  state.products = (await api('/api/products?includeUnavailable=true' + (kind ? '&kind=' + kind : ''))).products;
 }

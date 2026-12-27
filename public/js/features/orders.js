@@ -64,10 +64,10 @@ export async function openEditor() {
     renderResults();
   };
   $('#search').onkeydown = (e) => {
-    const list = $$('.result');
+    const list = state.searchResults;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      state.activeResult = Math.min(state.activeResult + 1, list.length - 1);
+      state.activeResult = Math.min(state.activeResult + 1, Math.max(0, list.length - 1));
       renderResults();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -91,17 +91,25 @@ export function setQty(n) {
   $('#addqty').textContent = String(state.qty);
 }
 
+function orderable(p) {
+  return p && p.active !== false && p.available !== false;
+}
+
 export function renderResults() {
   const host = $('#results');
   if (!host) return;
   const q = state.query.trim();
   const found = state.products.filter((p) => !q || matchesProduct(p, q) || matchesProduct({ ...p, name: translate(p.name, 'en') }, q));
-  state.searchResults = found;
+  state.searchResults = found.filter(orderable);
+  const rows = [...state.searchResults, ...found.filter(p => !orderable(p))];
+  state.activeResult = Math.max(0, Math.min(state.activeResult, state.searchResults.length - 1));
   host.innerHTML = found.length
-    ? found
+    ? rows
         .map(
           (p, i) =>
-            `<div class="result ${i === state.activeResult ? 'active' : ''}" data-result="${i}" role="option" tabindex="0">${productThumb(p)}<span class="result-copy"><b>${esc(p.name)}</b><small class="article-code">${p.code}</small></span><strong>${money(p.priceMinor)}</strong><button class="tiny-add" data-add="${i}">Додади</button></div>`,
+            !orderable(p)
+              ? `<div class="result unavailable-product" role="option" aria-disabled="true">${productThumb(p)}<span class="result-copy"><b>${esc(p.name)}</b><small class="article-code">${p.code}</small></span><strong>${money(p.priceMinor)}</strong><button class="tiny-add" disabled>Недостапно</button></div>`
+              : `<div class="result ${i === state.activeResult ? 'active' : ''}" data-result="${i}" role="option" tabindex="0">${productThumb(p)}<span class="result-copy"><b>${esc(p.name)}</b><small class="article-code">${p.code}</small></span><strong>${money(p.priceMinor)}</strong><button class="tiny-add" data-add="${i}">Додади</button></div>`,
         )
         .join('')
     : '<div class="empty">Нема резултати. Провери ја шифрата или името.</div>';
@@ -130,13 +138,13 @@ export function renderResults() {
       (b.onclick = (e) => {
         e.stopPropagation();
         const source = b.closest('.result').querySelector('.product-thumb');
-        addProduct(found[+b.dataset.add], source, { keepResults: true });
+        addProduct(state.searchResults[+b.dataset.add], source, { keepResults: true });
       }),
   );
 }
 
 export function addProduct(p, source = $('.result.active .product-thumb'), { keepResults = false } = {}) {
-  if (!p) return;
+  if (!orderable(p)) return;
   const fly = captureProduct(source);
   const line = {
     productId: p.id,
