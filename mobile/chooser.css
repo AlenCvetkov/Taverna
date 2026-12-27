@@ -1,0 +1,8 @@
+html[lang=en] .demo-card [lang=mk],html[lang=mk] .demo-card [lang=en],.photo-action {display:none}
+.demo-card small{letter-spacing:.14em;font-weight:800;color:#9e530b}
+.demo-card h1{margin:12px 0}
+.demo-card p{color:#65472c;font-size:14px;line-height:1.55;margin:14px 0 22px}
+.demo-card button{display:flex;justify-content:space-between;width:100%;align-items:center;padding:14px 20px;margin:10px 0;font-weight:700}
+.demo-card button span{font-size:20px}
+.app .top:before{content:"DEMO";margin-right:auto;letter-spacing:.12em;font-weight:800;color:#9e530b}
+@media(max-width:700px){.auth-page:has(.demo-card) .auth-scene{min-height:155px;height:100%}.auth-page:has(.demo-card){grid-template-rows:clamp(170px,32svh,320px) auto}.demo-card{padding-top:18px}}

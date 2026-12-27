@@ -21,10 +21,13 @@ public class TavernaApplication {
       dir.toFile().deleteOnExit();
       for (String suffix : new String[] {"", "-wal", "-shm"})
         new java.io.File(db + suffix).deleteOnExit();
+      boolean phone = java.util.Arrays.asList(args).contains("--phone");
+      String address = phone ? phoneAddress() : "127.0.0.1";
       args =
           new String[] {
             "--server.port=0",
-            "--server.address=127.0.0.1",
+            "--server.address=" + address,
+            "--taverna.phone=" + phone,
             "--SQLITE_PATH=" + db,
             "--taverna.demo=true"
           };
@@ -32,8 +35,10 @@ public class TavernaApplication {
     var context = SpringApplication.run(TavernaApplication.class, args);
     var env = context.getEnvironment();
     int port = ((ServletWebServerApplicationContext) context).getWebServer().getPort();
-    String local = "http://127.0.0.1:" + port;
-    System.out.println("Taverna POS: http://localhost:" + port);
+    boolean phone = demo && env.getProperty("taverna.phone", Boolean.class, false);
+    String host = phone ? env.getProperty("server.address") : "127.0.0.1";
+    String local = "http://" + host + ":" + port + (phone ? "/phone" : "");
+    System.out.println("Taverna POS: " + (phone ? local : "http://localhost:" + port));
     System.out.println("SQLite: " + DatabaseConfig.databasePath(env));
     if ("0.0.0.0".equals(env.getProperty("server.address"))) {
       for (var nic : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -51,5 +56,17 @@ public class TavernaApplication {
         System.out.println("Open the link in your browser.");
       }
     }
+  }
+
+  private static String phoneAddress() throws SocketException {
+    for (var nic : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+      if (!nic.isUp() || nic.isLoopback() || nic.isVirtual()) continue;
+      for (var addr : Collections.list(nic.getInetAddresses())) {
+        if (addr instanceof Inet4Address && addr.isSiteLocalAddress()
+            && addr.getHostAddress().equals(System.getenv("TAVERNA_WIFI_IP")))
+          return addr.getHostAddress();
+      }
+    }
+    throw new IllegalStateException("Choose a connected private IPv4 network for the demo.");
   }
 }

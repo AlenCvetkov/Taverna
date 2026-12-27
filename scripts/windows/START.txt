@@ -1,3 +1,7 @@
+Mobile browser preview (no PC required)
+https://alencvetkov.github.io/Taverna/
+Choose a role. This independent preview resets on refresh.
+
 Taverna POS | Windows x64 demo
 
 Getting started
@@ -23,3 +27,13 @@ Close the terminal to stop the demo. Each launch creates a new local test
 database and a new temporary password. Use sample data only.
 
 Eclipse Temurin Java 21 for Windows x64 is included. See runtime/legal for licenses.
+
+Phone and PC together
+On a trusted private Wi-Fi network, run Taverna Phone.cmd instead of Taverna Demo.cmd.
+Scan the QR code with one phone on the same network within three minutes.
+Click Open on this PC. Sign in on both devices using the temporary password.
+For example, use kelner1 on the phone and menadzer on the PC.
+This temporary session uses local HTTP. Use fictitious data only.
+If the network isolates devices or Windows blocks access, use the standalone
+mobile preview instead. Never turn off your firewall or forward a router port.
+Restart Taverna Phone.cmd for a new pairing. Close its terminal to end access.

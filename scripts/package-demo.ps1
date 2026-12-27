@@ -15,6 +15,7 @@ $bundle = Join-Path $root ('target\demo-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $bundle | Out-Null
 Copy-Item -LiteralPath $jar -Destination $bundle
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'windows\Taverna Demo.cmd') -Destination $bundle
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'windows\Taverna Phone.cmd') -Destination $bundle
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'windows\START.txt') -Destination $bundle
 Copy-Item -LiteralPath $Runtime -Destination (Join-Path $bundle 'runtime') -Recurse
 Add-Type -AssemblyName System.IO.Compression.FileSystem
