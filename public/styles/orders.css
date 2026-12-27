@@ -455,20 +455,31 @@
   #backdrop input { font-size: 16px; }
   #backdrop .results { overscroll-behavior: contain; }
   @container order-space (max-height: 560px) {
-    #backdrop .order-editor { height: 100%; border-radius: 0; }
+    #backdrop .order-editor {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      align-self: start;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 0;
+    }
+    /* Some Android keyboards cover the bottom with an extra toolbar. */
+    #backdrop .order-editor:has(#search:focus) {
+      height: min(100%, 374px);
+    }
     #backdrop header { padding: 3px 10px; align-items: center; }
     #backdrop header small, #backdrop header p { display: none; }
     #backdrop h2 { font-size: 17px; }
     #backdrop .search-area { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
     #backdrop #search { flex: 1 1 0; height: 40px; padding: 6px 8px; }
     #backdrop .qty-control { gap: 2px; }
-    #backdrop .results { flex: 1 1 auto; min-height: 96px; max-height: none; padding: 0 8px; }
+    #backdrop .results { grid-row: 3; min-height: 0; max-height: none; padding: 0 8px; }
     #backdrop .result { padding: 3px 5px; gap: 6px; margin-bottom: 3px; }
     #backdrop .result .product-thumb { width: 32px; height: 32px; flex-basis: 32px; }
     #backdrop .tiny-add { min-height: 36px; }
-    #backdrop .draft-lines { min-height: 0; max-height: 16cqh; }
+    #backdrop .draft-lines { grid-row: 4; min-height: 0; max-height: min(16cqh, 66px); }
     #backdrop .draft-lines:has(> .empty) { display: none; }
-    #backdrop .editor-footer { padding: 18px 8px 5px; gap: 4px; position: static; }
+    #backdrop .editor-footer { grid-row: 5; padding: 18px 8px 5px; gap: 4px; position: static; }
     #backdrop .editor-footer > div { gap: 4px; }
     #backdrop .editor-footer button { height: 38px; font-size: 13px; }
     #backdrop .editor-footer b { font-size: 11px; }
@@ -478,8 +489,9 @@
     #backdrop .draft-lines { max-height: 38px; }
     #backdrop .order-editor > header { padding-block: 0; }
   }
-  @container order-space (max-height: 275px) {
+  @container order-space (max-height: 296px) {
     #backdrop .order-editor > header { display: none; }
-    #backdrop .results { min-height: 96px; }
+    #backdrop .search-area { grid-row: 2; padding-block: 2px; }
+    #backdrop .result { padding-block: 1px; }
   }
 }
