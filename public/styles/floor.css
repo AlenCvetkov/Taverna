@@ -117,7 +117,26 @@ body:has(#floor-editor[open]) { overflow:hidden; }
 .table-sum { margin-bottom: 12px; font-weight: 700; }
 .table-sum strong { margin-left: auto; font-size: 22px; }
 .table-sum small { color: var(--brown); }
-.table-buttons { justify-content: space-between; }
+.table-buttons { position: relative; justify-content: space-between; }
+#payment-slot { position: absolute; left: 0; bottom: calc(100% + 44px); width: min(155px, calc(50% - 6px)); z-index: 10; }
+.payment-dismiss { position: fixed; inset: 0; }
+.payment-menu #payment-method-submit { order: -1; margin: 0 0 4px; }
+.payment-menu {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 5px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 5px 20px #542b1026;
+}
+.table-buttons .payment-menu button { width: 100%; min-width: 0; display: block; flex: none; }
+.payment-menu button[data-method] { background: white; color: var(--brown); border: none; font-weight: 700; }
+.payment-menu button[data-method]:is(:hover, [aria-pressed="true"]) { background: #fff2bf; }
+.payment-menu button[aria-pressed="true"]::before { content: "✓ "; }
+.table-buttons .payment-menu [hidden] { display: none; }
+.payment-menu [role="alert"]:not(:empty) { padding: 6px; font-size: 13px; color: #9e0b0b; }
 .table-buttons button { min-height: 48px; min-width: 155px; }
 .table-buttons button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 720px) {

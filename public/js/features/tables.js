@@ -23,7 +23,8 @@ function waiterTable(table) {
           <strong>${money(table.totalMinor)}</strong>
         </div>
         <div class="table-buttons">
-          <button type="button" class="pay" id="pay" disabled>Сметка</button>
+          <button type="button" class="pay" id="pay" aria-expanded="false" aria-controls="payment-slot" disabled>Сметка</button>
+          <div id="payment-slot"></div>
           <button type="button" class="primary" id="neworder">Нова нарачка</button>
         </div>
       </footer>
