@@ -95,6 +95,17 @@ export function renderResults() {
         )
         .join('')
     : '<div class="empty">Нема резултати. Провери ја шифрата или името.</div>';
+  // A new query must not inherit the scroll position of the previous list.
+  if (state.activeResult === 0) host.scrollTop = 0;
+  else {
+    const row = host.children?.[state.activeResult];
+    if (row) {
+      const offset = row.getBoundingClientRect().top - host.getBoundingClientRect().top;
+      if (offset < 0) host.scrollTop += offset;
+      else if (offset + row.offsetHeight > host.clientHeight)
+        host.scrollTop += offset + row.offsetHeight - host.clientHeight;
+    }
+  }
   host.querySelectorAll('[data-result]').forEach(
     (b) =>
       (b.onclick = (e) => {

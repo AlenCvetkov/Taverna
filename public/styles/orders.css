@@ -438,3 +438,46 @@
   .draft-line strong { min-width: 0; max-width: 80px; }
   .draft-line .line-tools { gap: 2px; }
 }
+
+@media (max-width: 700px), (pointer: coarse) {
+  #backdrop {
+    top: var(--order-top, 0px);
+    bottom: auto;
+    height: var(--order-height, 100dvh);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    container: order-space / size;
+  }
+  #backdrop .order-editor { max-height: 100%; overscroll-behavior: contain; }
+  #backdrop input { font-size: 16px; }
+  #backdrop .results { overscroll-behavior: contain; }
+  @container order-space (max-height: 560px) {
+    #backdrop .order-editor { height: 100%; border-radius: 0; }
+    #backdrop header { padding: 3px 10px; align-items: center; }
+    #backdrop header small, #backdrop header p { display: none; }
+    #backdrop h2 { font-size: 17px; }
+    #backdrop .search-area { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
+    #backdrop #search { flex: 1 1 0; height: 40px; padding: 6px 8px; }
+    #backdrop .qty-control { gap: 2px; }
+    #backdrop #addqty { width: 36px; padding: 0; }
+    #backdrop .results { flex: 1 1 auto; min-height: 96px; max-height: none; padding: 0 8px; }
+    #backdrop .result { padding: 3px 5px; gap: 6px; margin-bottom: 3px; }
+    #backdrop .result .product-thumb { width: 32px; height: 32px; flex-basis: 32px; }
+    #backdrop .tiny-add { min-height: 36px; }
+    #backdrop .draft-lines { min-height: 0; max-height: 16cqh; }
+    #backdrop .draft-lines:has(> .empty) { display: none; }
+    #backdrop .editor-footer { padding: 5px 8px; gap: 4px; position: static; }
+    #backdrop .editor-footer > div { flex-direction: row; gap: 4px; }
+    #backdrop .editor-footer button { width: auto; padding: 5px 7px; min-height: 38px; }
+    #backdrop .editor-footer b { font-size: 11px; }
+    #backdrop #drafttotal { display: block; margin: 0; font-size: 14px; white-space: nowrap; }
+  }
+  @container order-space (max-height: 340px) {
+    #backdrop .draft-lines { max-height: 38px; }
+    #backdrop .order-editor > header { padding-block: 0; }
+  }
+  @container order-space (max-height: 275px) {
+    #backdrop .order-editor > header { display: none; }
+    #backdrop .results { min-height: 96px; }
+  }
+}
